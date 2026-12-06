@@ -45,4 +45,4 @@ An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 an
 
 For commercial licensing, please get in touch.
 
-© 2026 DEIN NAME
+© 2026
