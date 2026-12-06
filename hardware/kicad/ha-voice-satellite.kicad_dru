@@ -1,0 +1,5 @@
+(version 1)
+(rule "XMOS QFN"
+  (condition "A.intersectsCourtyard('U802') || B.intersectsCourtyard('U802')")
+  (constraint clearance (min 0.1mm))
+  (constraint track_width (min 0.1mm)))
