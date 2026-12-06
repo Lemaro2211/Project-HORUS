@@ -5,13 +5,13 @@
 An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 and an XMOS XU316 audio front end. One board per room, fully native ESPHome.
 
 <p align="center">
-  <a href="https://DEINUSER.github.io/project-horus/video/">
+  <a href="https://lemaro2211.github.io/project-horus/video/">
     <img src="docs/images/video-poster.jpg" alt="Project HORUS info video" width="800">
   </a>
   <br>
-  <b><a href="https://DEINUSER.github.io/project-horus/video/">▶ Watch the info video</a></b> · 5:34 min · with narration and subtitles
+  <b><a href="https://lemaro2211.github.io/project-horus/video/">▶ Watch the info video</a></b> · 5:34 min · with narration and subtitles
   <br>
-  <sub>Download: <a href="docs/video/project-horus.mp4">MP4</a> · <a href="docs/video/index.html">interactive HTML version</a></sub>
+  <sub>Download: <a href="video/project-horus.mp4">MP4</a> · <a href="video/index.html">interactive HTML version</a></sub>
 </p>
 
 ## Features
@@ -45,4 +45,4 @@ An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 an
 
 For commercial licensing, please get in touch.
 
-© 2026
+© 2026 Project-HORUS
