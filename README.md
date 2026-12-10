@@ -26,6 +26,12 @@ An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 an
 - 2x10 GPIO expansion header (+5V, +3.3V, GND, I2C, free GPIOs)
 - USB-C power, 4-layer board, 100 x 75 mm
 
+## Case
+
+The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft).
+Source file: [`hardware/case/HORUS_CASE.sc`](hardware/case/HORUS_CASE.sc)
+Board STEP model: [`hardware/Board_STEP/ha-voice-satellite.step`](hardware/Board_STEP/ha-voice-satellite.step)
+
 ## Repository layout
 
 | Folder | Contents | License |
