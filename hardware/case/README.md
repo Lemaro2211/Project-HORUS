@@ -1,4 +1,9 @@
-# Case
+## CAD source
+
+The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft), an open-source parametric 3D CAD application.
+
+- Source file: [`HORUS_CASE.sc`](HORUS_CASE.sc), open it with SolidCraft
+- Board model for fitting: [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step)# Case
 
 3D files for the HORUS case.
 
