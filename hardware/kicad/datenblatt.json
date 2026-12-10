@@ -1,0 +1,110 @@
+{
+ "bauteil_hinweis": "U802 = XMOS XU316-1024-QF60B, Blatt Xmos.kicad_sch. Quelle: XU316-1024-QF60B Datasheet XM014429B (xmos.com)",
+ "regeln": [
+  {
+   "typ": "zone",
+   "ref": "U802",
+   "netz": "VDD",
+   "lage": "In2.Cu",
+   "rand_mm": 4,
+   "name": "XMOS",
+   "anlegen": true,
+   "schwere": "fehler",
+   "quelle": "Abschnitt 13.4: vier VDD-Pads unter dem Chip, je vier VDD-Vias; die Vias brauchen eine VDD-Flaeche"
+  },
+  {
+   "typ": "vias_im_pad",
+   "ref": "U802",
+   "netz": "GND",
+   "min": 16,
+   "anlegen": true,
+   "schwere": "warnung",
+   "quelle": "Abschnitt 13.4: typisch 16 Vias im 4x4-Raster im Masse-Pad; Checkliste H.1: mehrere Vias im Mittel-Pad"
+  },
+  {
+   "typ": "vias_im_pad",
+   "ref": "U802",
+   "netz": "VDD",
+   "min": 4,
+   "anlegen": true,
+   "schwere": "warnung",
+   "quelle": "Abschnitt 13.4: moeglichst vier VDD-Vias unter jedem VDD-Pad"
+  },
+  {
+   "typ": "keine_fremden_vias",
+   "ref": "U802",
+   "erlaubt": [
+    "GND",
+    "VDD"
+   ],
+   "rand_mm": 0,
+   "schwere": "warnung",
+   "quelle": "Checkliste H.1: ausser den Masse-Vias keine oder nur wenige Vias unter dem Chip"
+  },
+  {
+   "typ": "naehe",
+   "ref": "C803",
+   "near": "U802",
+   "max_mm": 3,
+   "pads": {
+    "U802": [
+     "22"
+    ]
+   },
+   "schwere": "warnung",
+   "quelle": "Checkliste H.3: PLL_AVDD-Filter, vor allem der Kondensator, nah am PLL_AVDD-Pin (22)"
+  },
+  {
+   "typ": "naehe",
+   "ref": "FB801",
+   "near": "C803",
+   "max_mm": 3,
+   "schwere": "warnung",
+   "quelle": "Abschnitt 13: PLL_AVDD-Filter aus 1 uF und Ferrit 600 Ohm (C803 + FB801) zusammen am Pin"
+  },
+  {
+   "typ": "hinweis",
+   "ref": "U802",
+   "text": "Mindestens acht 100-nF-Kondensatoren mit niedriger Induktivitaet nah am Chip, rund um den Chip verteilt, jeder nah an einem Versorgungspin; Masseseite jedes Kondensators mit kurzem Weg zum Masse-Pad (C817, C818, C820, C821, C823-C826 an VDD, C808-C812, C829, C831 an VDDIO)",
+   "quelle": "Abschnitt 13 und Checkliste H.2"
+  },
+  {
+   "typ": "hinweis",
+   "ref": "U802",
+   "text": "Mindestens 10 uF Stuetzkondensator je Versorgung (VDD und VDDIO)",
+   "quelle": "Abschnitt 13, Checkliste G.2"
+  },
+  {
+   "typ": "hinweis",
+   "ref": "U802",
+   "text": "Schnelle Takte (MCLK, I2S, QSPI) zuerst und ueber durchgehende Ebenen ohne Unterbrechung fuehren; Leitungen 20 x Hoehe ueber der Ebene vom Rand der Versorgungsflaeche fernhalten",
+   "quelle": "Abschnitt 13.2"
+  },
+  {
+   "typ": "freiraum",
+   "ref": "MK801",
+   "rand_mm": 3,
+   "erlaubt": [
+    "R817",
+    "R820",
+    "C834",
+    "C835"
+   ],
+   "schwere": "warnung",
+   "quelle": "Nutzervorgabe: Platz um die Mikrofone frei halten (T3902, Schallöffnung unten). Erlaubt sind nur die eigenen Serienwiderstände und die 100-nF-Kondensatoren an VDD_MIC"
+  },
+  {
+   "typ": "freiraum",
+   "ref": "MK802",
+   "rand_mm": 3,
+   "erlaubt": [
+    "R818",
+    "R821",
+    "C834",
+    "C835"
+   ],
+   "schwere": "warnung",
+   "quelle": "Nutzervorgabe: Platz um die Mikrofone frei halten (T3902, Schallöffnung unten). Erlaubt sind nur die eigenen Serienwiderstände und die 100-nF-Kondensatoren an VDD_MIC"
+  }
+ ]
+}

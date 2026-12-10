@@ -1,0 +1,145 @@
+{
+  "steps": [
+    {
+      "action": "route_planes",
+      "assignments": [
+        {
+          "nets": [
+            "GND"
+          ],
+          "layer": "In1.Cu"
+        },
+        {
+          "nets": [
+            "+1V8",
+            "+3.3V",
+            "+5V",
+            "VBUS",
+            "VDD",
+            "VDDIO"
+          ],
+          "layer": "In2.Cu"
+        }
+      ],
+      "params": {
+        "add_gnd_vias": false,
+        "stitch_vias": false,
+        "skip_existing_zones": true
+      }
+    },
+    {
+      "action": "fanout",
+      "component": "U802",
+      "kind": "qfn",
+      "nets": [
+        "*",
+        "!GND",
+        "!+1V8",
+        "!+3.3V",
+        "!+5V",
+        "!VBUS",
+        "!VDD",
+        "!VDDIO"
+      ],
+      "params": {
+        "escape_method": "underpad",
+        "via_size": 0.25,
+        "via_drill": 0.15,
+        "width": 0.1,
+        "clearance": 0.1
+      }
+    },
+    {
+      "action": "route_diff",
+      "pairs": [
+        "USB_D"
+      ],
+      "params": {
+        "diff_pair_width": 0.1,
+        "diff_pair_gap": 0.1,
+        "impedance": 90,
+        "layer_costs": [
+          1.0,
+          3.0,
+          1.5,
+          1.0
+        ]
+      }
+    },
+    {
+      "action": "route_diff",
+      "pairs": [
+        "/Audio/SPK_L",
+        "/Audio/SPK_R"
+      ],
+      "params": {
+        "diff_pair_width": 1.0,
+        "diff_pair_gap": 0.3,
+        "layer_costs": [
+          1.0,
+          3.0,
+          1.5,
+          1.0
+        ]
+      }
+    },
+    {
+      "action": "route_diff",
+      "pairs": [
+        "Net-(U702-LIN)",
+        "Net-(U702-RIN)"
+      ],
+      "params": {
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "layer_costs": [
+          1.0,
+          3.0,
+          1.5,
+          1.0
+        ]
+      }
+    },
+    {
+      "action": "route",
+      "nets": [
+        "*"
+      ],
+      "params": {
+        "track_width": 0.127,
+        "clearance": 0.1,
+        "via_size": 0.45,
+        "via_drill": 0.2,
+        "power_nets": [
+          "GND",
+          "+1V8",
+          "+3.3V",
+          "+5V",
+          "+0V9",
+          "VBUS",
+          "VDD",
+          "VDDIO",
+          "Net-(U802-PLL_AVDD)"
+        ],
+        "power_nets_widths": [
+          0.2,
+          0.7,
+          0.5,
+          0.6,
+          0.7,
+          2.0,
+          0.3,
+          0.3,
+          0.7
+        ],
+        "layer_costs": [
+          1.0,
+          3.0,
+          1.5,
+          1.0
+        ],
+        "max_ripup": 5
+      }
+    }
+  ]
+}

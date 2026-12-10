@@ -1,0 +1,910 @@
+{
+ "assembly": {
+  "sides": "F",
+  "why": "observed: 195 pad-bearing part(s) on F and 0 on B, 1 reflow pass(es). every footprint BLOCK (#726): blocks sharing one reference are keyed with an ordinal suffix and counted separately. `pad_bearing` restricts that to blocks carrying at least one pad that is not a paste/mask aperture (#1143), and it is the count the populated-side verdict is taken from -- a zero-pad graphic on the back does not make a board double-sided."
+ },
+ "blocks": [
+  {
+   "group": "sheet:04b94aa4",
+   "name": "sheet:04b94aa4",
+   "note": "members are spread across the board and their bounding box overlaps another block, so no zone is claimed. Add one only if this really is a contiguous area",
+   "refs": [
+    "C501",
+    "C502",
+    "C503",
+    "C504",
+    "J501",
+    "R501",
+    "R502",
+    "U501"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:321a2a17",
+   "name": "sheet:321a2a17",
+   "note": "members are spread across the board and their bounding box overlaps another block, so no zone is claimed. Add one only if this really is a contiguous area",
+   "refs": [
+    "C801",
+    "C802",
+    "C803",
+    "C804",
+    "C805",
+    "C806",
+    "C807",
+    "C808",
+    "C809",
+    "C810",
+    "C811",
+    "C812",
+    "C813",
+    "C814",
+    "C815",
+    "C816",
+    "C817",
+    "C818",
+    "C819",
+    "C820",
+    "C821",
+    "C822",
+    "C823",
+    "C824",
+    "C825",
+    "C826",
+    "C827",
+    "C828",
+    "C829",
+    "C830",
+    "C831",
+    "C832",
+    "C833",
+    "C834",
+    "C835",
+    "D801",
+    "FB801",
+    "FB802",
+    "FB803",
+    "J801",
+    "J802",
+    "MK801",
+    "MK802",
+    "Q801",
+    "Q802",
+    "R801",
+    "R802",
+    "R803",
+    "R804",
+    "R805",
+    "R806",
+    "R807",
+    "R808",
+    "R809",
+    "R810",
+    "R811",
+    "R812",
+    "R813",
+    "R814",
+    "R815",
+    "R816",
+    "R817",
+    "R818",
+    "R819",
+    "R820",
+    "R821",
+    "R822",
+    "U801",
+    "U802",
+    "U803",
+    "U804",
+    "U805",
+    "U806",
+    "X801"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:d707211a",
+   "name": "sheet:d707211a",
+   "note": "the board is a pile, so its members' bounding box is staging, not a zone (#1103)",
+   "refs": [
+    "C601",
+    "C602",
+    "LED601",
+    "R601",
+    "U601"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:67bd5b10",
+   "name": "sheet:67bd5b10",
+   "note": "the board is a pile, so its members' bounding box is staging, not a zone (#1103)",
+   "refs": [
+    "C401",
+    "C402",
+    "C403",
+    "C404",
+    "C405",
+    "C406",
+    "C407",
+    "L401",
+    "R401",
+    "R402",
+    "U401"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:0b104838",
+   "name": "sheet:0b104838",
+   "note": "members are spread across the board and their bounding box overlaps another block, so no zone is claimed. Add one only if this really is a contiguous area",
+   "refs": [
+    "C201",
+    "C202",
+    "C203",
+    "J201",
+    "J202",
+    "J203",
+    "R201",
+    "R202",
+    "R203",
+    "R204",
+    "SW201",
+    "SW202",
+    "U201"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:def607aa",
+   "name": "sheet:def607aa",
+   "note": "members are spread across the board and their bounding box overlaps another block, so no zone is claimed. Add one only if this really is a contiguous area",
+   "refs": [
+    "C604",
+    "C605",
+    "C701",
+    "C702",
+    "C703",
+    "C704",
+    "C705",
+    "C706",
+    "C707",
+    "C708",
+    "C709",
+    "C710",
+    "C711",
+    "C712",
+    "C713",
+    "C714",
+    "C715",
+    "C716",
+    "C717",
+    "C718",
+    "C719",
+    "C720",
+    "C721",
+    "C722",
+    "C723",
+    "C724",
+    "C725",
+    "C726",
+    "C727",
+    "C728",
+    "FB1",
+    "FB2",
+    "FB3",
+    "FB4",
+    "J701",
+    "J702",
+    "R701",
+    "R702",
+    "R703",
+    "R704",
+    "R705",
+    "R706",
+    "R707",
+    "R708",
+    "R709",
+    "R710",
+    "R711",
+    "R712",
+    "U701",
+    "U702"
+   ],
+   "side": "F"
+  },
+  {
+   "group": "sheet:c3bbab1e",
+   "name": "sheet:c3bbab1e",
+   "note": "members are spread across the board and their bounding box overlaps another block, so no zone is claimed. Add one only if this really is a contiguous area",
+   "refs": [
+    "C301",
+    "C302",
+    "C303",
+    "C304",
+    "C305",
+    "C306",
+    "C307",
+    "C308",
+    "C309",
+    "C310",
+    "C311",
+    "C312",
+    "C313",
+    "C314",
+    "J301",
+    "L301",
+    "L302",
+    "R301",
+    "R302",
+    "R303",
+    "R304",
+    "R305",
+    "R306",
+    "R307",
+    "R308",
+    "U301",
+    "U302",
+    "U303",
+    "U304",
+    "U305"
+   ],
+   "side": "F"
+  }
+ ],
+ "board": "fixed.kicad_pcb",
+ "context": {
+  "basis": {
+   "assembly.sides": "observed_baseline",
+   "blocks[sheet:04b94aa4].side": "observed_baseline",
+   "blocks[sheet:0b104838].side": "observed_baseline",
+   "blocks[sheet:321a2a17].side": "observed_baseline",
+   "blocks[sheet:67bd5b10].side": "observed_baseline",
+   "blocks[sheet:c3bbab1e].side": "observed_baseline",
+   "blocks[sheet:d707211a].side": "observed_baseline",
+   "blocks[sheet:def607aa].side": "observed_baseline",
+   "defaults.zone_tolerance_mm": "derived_default",
+   "edge_connectors[J301].edge": "observed_baseline",
+   "edge_connectors[J301].overhang_mm": "observed_baseline",
+   "edge_connectors[J701].edge": "observed_baseline",
+   "edge_connectors[J701].overhang_mm": "observed_baseline",
+   "edge_connectors[J702].edge": "observed_baseline",
+   "edge_connectors[J702].overhang_mm": "observed_baseline",
+   "edge_connectors[U201].overhang_mm": "observed_baseline",
+   "envelope.tolerance_mm": "derived_default"
+  },
+  "budget_withheld": {
+   "oob_count": "the board is a pile: its off-board count is staging, not a baseline (#1103)",
+   "overlap_area": "the board is a pile: its overlap is staging, not a baseline (#1103)"
+  },
+  "cutouts": [],
+  "decap_census": {
+   "beyond_radius": 65,
+   "beyond_radius_refs": [
+    "C202",
+    "C203",
+    "C301",
+    "C302",
+    "C303",
+    "C305",
+    "C306",
+    "C308",
+    "C309",
+    "C312",
+    "C313",
+    "C314",
+    "C401",
+    "C402",
+    "C403",
+    "C406",
+    "C407",
+    "C501",
+    "C502",
+    "C503",
+    "C504",
+    "C601",
+    "C602",
+    "C604",
+    "C605",
+    "C701",
+    "C702",
+    "C703",
+    "C704",
+    "C705",
+    "C714",
+    "C716",
+    "C717",
+    "C718",
+    "C727",
+    "C728",
+    "C802",
+    "C803",
+    "C804",
+    "C807",
+    "C808",
+    "C809",
+    "C810",
+    "C811",
+    "C812",
+    "C814",
+    "C815",
+    "C816",
+    "C817",
+    "C818",
+    "C819",
+    "C820",
+    "C821",
+    "C823",
+    "C824",
+    "C825",
+    "C826",
+    "C827",
+    "C828",
+    "C829",
+    "C831",
+    "C832",
+    "C833",
+    "C834",
+    "C835"
+   ],
+   "ics": 0,
+   "metric": "cap footprint centroid to IC bounding box, clamped to 0 inside (placement.groups.decap_tethers)",
+   "no_rail_chip": 0,
+   "no_rail_chip_refs": [],
+   "population": 65,
+   "search_radius_mm": 5.0,
+   "source": "auto-tethers",
+   "tethers": 0,
+   "unaccounted": 0,
+   "worst_beyond_mm": 1639.0383
+  },
+  "edge_contours": 0,
+  "file_locked": [
+   "J201",
+   "J202",
+   "J203",
+   "J301",
+   "J501",
+   "J701",
+   "J702",
+   "J801",
+   "LED601",
+   "MK801",
+   "MK802",
+   "REF**",
+   "REF**~2",
+   "REF**~3",
+   "REF**~4",
+   "U201"
+  ],
+  "keepouts_note": "empty because a keep-out is a mechanical fact -- an enclosure rib, a standoff, a battery, a display window, an antenna clearance -- and none of those can be read off a board. \"[]\" here means NONE DECLARED, never \"not considered\". Declare them by hand; since #701 the seat search honours them, not only the grade.",
+  "note": "read-only, describing the board as it is. The outline is not editable by this toolchain: size, cutouts and slots are mechanical decisions the user owns",
+  "pose_claims_withheld": {
+   "kept": "KiCad-locked parts; a brief / mechanical.json merged after this",
+   "reason": "the board is a pile (96% of footprints lie outside the board outline): staging poses are not claims",
+   "refs_off_board": [
+    "C201",
+    "C202",
+    "C203",
+    "C301",
+    "C302",
+    "C303",
+    "C304",
+    "C305",
+    "C306",
+    "C307",
+    "C308",
+    "C309",
+    "C310",
+    "C311",
+    "C312",
+    "C313",
+    "C314",
+    "C401",
+    "C402",
+    "C403",
+    "C404",
+    "C405",
+    "C406",
+    "C407",
+    "C501",
+    "C502",
+    "C503",
+    "C504",
+    "C601",
+    "C602",
+    "C604",
+    "C605",
+    "C701",
+    "C702",
+    "C703",
+    "C704",
+    "C705",
+    "C706",
+    "C707",
+    "C708",
+    "C709",
+    "C710",
+    "C711",
+    "C712",
+    "C713",
+    "C714",
+    "C715",
+    "C716",
+    "C717",
+    "C718",
+    "C719",
+    "C720",
+    "C721",
+    "C722",
+    "C723",
+    "C724",
+    "C725",
+    "C726",
+    "C727",
+    "C728",
+    "C801",
+    "C802",
+    "C803",
+    "C804",
+    "C805",
+    "C806",
+    "C807",
+    "C808",
+    "C809",
+    "C810",
+    "C811",
+    "C812",
+    "C813",
+    "C814",
+    "C815",
+    "C816",
+    "C817",
+    "C818",
+    "C819",
+    "C820",
+    "C821",
+    "C822",
+    "C823",
+    "C824",
+    "C825",
+    "C826",
+    "C827",
+    "C828",
+    "C829",
+    "C830",
+    "C831",
+    "C832",
+    "C833",
+    "C834",
+    "C835",
+    "D801",
+    "FB1",
+    "FB2",
+    "FB3",
+    "FB4",
+    "FB801",
+    "FB802",
+    "FB803",
+    "J802",
+    "L301",
+    "L302",
+    "L401",
+    "Q801",
+    "Q802",
+    "R201",
+    "R202",
+    "R203",
+    "R204",
+    "R301",
+    "R302",
+    "R303",
+    "R304",
+    "R305",
+    "R306",
+    "R307",
+    "R308",
+    "R401",
+    "R402",
+    "R501",
+    "R502",
+    "R601",
+    "R701",
+    "R702",
+    "R703",
+    "R704",
+    "R705",
+    "R706",
+    "R707",
+    "R708",
+    "R709",
+    "R710",
+    "R711",
+    "R712",
+    "R801",
+    "R802",
+    "R803",
+    "R804",
+    "R805",
+    "R806",
+    "R807",
+    "R808",
+    "R809",
+    "R810",
+    "R811",
+    "R812",
+    "R813",
+    "R814",
+    "R815",
+    "R816",
+    "R817",
+    "R818",
+    "R819",
+    "R820",
+    "R821",
+    "R822",
+    "SW201",
+    "SW202",
+    "U301",
+    "U302",
+    "U303",
+    "U304",
+    "U305",
+    "U401",
+    "U501",
+    "U601",
+    "U701",
+    "U702",
+    "U801",
+    "U802",
+    "U803",
+    "U804",
+    "U805",
+    "U806",
+    "X801"
+   ],
+   "withheld": [
+    "edge_connectors[].edge read off a pose",
+    "blocks[].zone",
+    "legality_budget.oob_count"
+   ]
+  },
+  "reconciliation": []
+ },
+ "decaps": {
+  "max_distance_mm": 5.0,
+  "max_pin_distance_mm": 5.0
+ },
+ "defaults": {
+  "zone_tolerance_mm": 0.5
+ },
+ "edge_connectors": [
+  {
+   "edge": "south",
+   "overhang_mm": {
+    "max": 0.874,
+    "min": 0.0
+   },
+   "ref": "J301"
+  },
+  {
+   "edge": "south",
+   "overhang_mm": {
+    "max": 2.974,
+    "min": 0.0
+   },
+   "ref": "J701"
+  },
+  {
+   "edge": "south",
+   "overhang_mm": {
+    "max": 1.942,
+    "min": 0.0
+   },
+   "ref": "J702"
+  },
+  {
+   "note": "overhang observed at 46.519mm; not an edge part (no part class), so no edge is claimed",
+   "overhang_mm": {
+    "max": 47.019,
+    "min": 0.0
+   },
+   "ref": "U201"
+  }
+ ],
+ "envelope": {
+  "rect": [
+   101.75,
+   41.5252,
+   201.75,
+   141.5252
+  ],
+  "tolerance_mm": 0.5
+ },
+ "keepouts": [],
+ "kind": "floorplan-intent",
+ "legality_budget": {},
+ "min_reader": 12,
+ "must_lock": [],
+ "proximity": [
+  {
+   "basis": "pad_edge",
+   "context": {
+    "basis": "the farthest crystal leg on the human corpus, 75th percentile (placement_survey.py)",
+    "limit": "derived_default",
+    "role": "crystal",
+    "source": "placement.crystals"
+   },
+   "max_mm": 8.1,
+   "near": "U802",
+   "pads": {
+    "U802": [
+     "16"
+    ],
+    "X801": [
+     "1"
+    ]
+   },
+   "ref": "X801"
+  },
+  {
+   "basis": "pad_edge",
+   "context": {
+    "basis": "the farthest crystal leg on the human corpus, 75th percentile (placement_survey.py)",
+    "limit": "derived_default",
+    "role": "crystal leg to its series part",
+    "source": "placement.crystals"
+   },
+   "max_mm": 8.1,
+   "near": "R804",
+   "pads": {
+    "R804": [
+     "2"
+    ],
+    "X801": [
+     "3"
+    ]
+   },
+   "ref": "X801"
+  },
+  {
+   "basis": "pad_edge",
+   "context": {
+    "basis": "the farthest crystal leg on the human corpus, 75th percentile (placement_survey.py)",
+    "limit": "derived_default",
+    "role": "crystal series part",
+    "source": "placement.crystals"
+   },
+   "max_mm": 8.1,
+   "near": "U802",
+   "pads": {
+    "R804": [
+     "1"
+    ],
+    "U802": [
+     "15"
+    ]
+   },
+   "ref": "R804"
+  },
+  {
+   "basis": "pad_edge",
+   "context": {
+    "basis": "the farthest load cap on the human corpus, 75th percentile (placement_survey.py)",
+    "limit": "derived_default",
+    "role": "crystal load cap",
+    "source": "placement.crystals"
+   },
+   "max_mm": 2.2,
+   "near": "X801",
+   "pads": {
+    "C801": [
+     "1"
+    ],
+    "X801": [
+     "1"
+    ]
+   },
+   "ref": "C801"
+  },
+  {
+   "basis": "pad_edge",
+   "context": {
+    "basis": "the farthest load cap on the human corpus, 75th percentile (placement_survey.py)",
+    "limit": "derived_default",
+    "role": "crystal load cap",
+    "source": "placement.crystals"
+   },
+   "max_mm": 2.2,
+   "near": "X801",
+   "pads": {
+    "C806": [
+     "1"
+    ],
+    "X801": [
+     "3"
+    ]
+   },
+   "ref": "C806"
+  },
+  {
+   "ref": "C305",
+   "near": "U304",
+   "pads": {
+    "C305": [
+     "1",
+     "2"
+    ],
+    "U304": [
+     "2",
+     "4"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter input loop",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "L301",
+   "near": "U304",
+   "pads": {
+    "L301": [
+     "1"
+    ],
+    "U304": [
+     "3"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter switch node inductor",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "C309",
+   "near": "U305",
+   "pads": {
+    "C309": [
+     "1",
+     "2"
+    ],
+    "U305": [
+     "3",
+     "4"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter input loop",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "L302",
+   "near": "U305",
+   "pads": {
+    "L302": [
+     "2"
+    ],
+    "U305": [
+     "5"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter switch node inductor",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "C403",
+   "near": "U401",
+   "pads": {
+    "C403": [
+     "1",
+     "2"
+    ],
+    "U401": [
+     "3",
+     "4"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter input loop",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "L401",
+   "near": "U401",
+   "pads": {
+    "L401": [
+     "2"
+    ],
+    "U401": [
+     "5"
+    ]
+   },
+   "max_mm": 4.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "switching converter switch node inductor",
+    "source": "plan-pcb-placement",
+    "basis": "derived_default: no datasheet template was fetched for this converter"
+   }
+  },
+  {
+   "ref": "C202",
+   "near": "U201",
+   "pads": {
+    "C202": [
+     "1"
+    ],
+    "U201": [
+     "2"
+    ]
+   },
+   "max_mm": 5.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "decap for ESP32 3V3 pin 2",
+    "source": "plan-pcb-placement",
+    "basis": "decaps.max_pin_distance_mm"
+   }
+  },
+  {
+   "ref": "C802",
+   "near": "U802",
+   "pads": {
+    "C802": [
+     "1"
+    ],
+    "U802": [
+     "31"
+    ]
+   },
+   "max_mm": 5.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "decap for XMOS 1V8 pin 31",
+    "source": "plan-pcb-placement",
+    "basis": "decaps.max_pin_distance_mm"
+   }
+  },
+  {
+   "ref": "C811",
+   "near": "U802",
+   "pads": {
+    "C811": [
+     "1"
+    ],
+    "U802": [
+     "38"
+    ]
+   },
+   "max_mm": 5.0,
+   "basis": "pad_edge",
+   "context": {
+    "role": "decap for XMOS VDDIO pin 38",
+    "source": "plan-pcb-placement",
+    "basis": "decaps.max_pin_distance_mm"
+   }
+  }
+ ],
+ "schema": 1,
+ "units": "mm"
+}

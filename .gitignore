@@ -14,3 +14,11 @@ firmware/esphome/secrets.yaml
 # OS
 .DS_Store
 Thumbs.db
+hardware/kicad/Archive.zip
+hardware/kicad/_restore_backup_*/
+hardware/kicad/temp-freerouting.*
+hardware/kicad/jlcpcb/
+hardware/kicad/*-backups/
+hardware/kicad/*.kicad_prl
+hardware/kicad/fp-info-cache
+hardware/kicad/_autosave-*

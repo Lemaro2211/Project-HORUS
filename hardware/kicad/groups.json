@@ -1,0 +1,351 @@
+{
+ "schema": 1,
+ "groups": [
+  {
+   "name": "usb_in",
+   "role": "interface",
+   "refs": [
+    "J301",
+    "U301",
+    "R301",
+    "R302",
+    "R303",
+    "R304",
+    "C303",
+    "C304",
+    "U303"
+   ],
+   "anchor": "J301",
+   "near": [
+    "buck_3v3"
+   ],
+   "why": "USB-C PD sink with CC/VBUS sense, USB data series parts, VBUS bulk caps"
+  },
+  {
+   "name": "buck_3v3",
+   "role": "power",
+   "refs": [
+    "U305",
+    "L302",
+    "C309",
+    "C310",
+    "C311",
+    "C312",
+    "C313",
+    "C314",
+    "C301",
+    "R307",
+    "R308",
+    "C306",
+    "C308"
+   ],
+   "anchor": "U305",
+   "near": [
+    "usb_in",
+    "ldo_1v8",
+    "xmos_core"
+   ],
+   "why": "TPS62933 3.3V buck from VBUS, its input/output caps, boot cap, FB divider; VBUS input caps C306/C308 in the hot loop"
+  },
+  {
+   "name": "buck_0v9",
+   "role": "power",
+   "refs": [
+    "U304",
+    "L301",
+    "C305",
+    "C307",
+    "R305",
+    "R306"
+   ],
+   "anchor": "U304",
+   "near": [
+    "buck_3v3"
+   ],
+   "why": "TLV62569 0.9V buck from 3.3V with FB divider and output cap"
+  },
+  {
+   "name": "buck_5v",
+   "role": "power",
+   "refs": [
+    "U401",
+    "L401",
+    "C401",
+    "C402",
+    "C403",
+    "C404",
+    "C405",
+    "C406",
+    "C407",
+    "R401",
+    "R402",
+    "C819"
+   ],
+   "anchor": "U401",
+   "near": [
+    "usb_in",
+    "led"
+   ],
+   "why": "TPS62933 5V buck from VBUS with bulk and output caps"
+  },
+  {
+   "name": "ldo_1v8",
+   "role": "power",
+   "refs": [
+    "U302",
+    "C302",
+    "C802",
+    "C804",
+    "C816",
+    "C807"
+   ],
+   "anchor": "U302",
+   "near": [
+    "xmos_core"
+   ],
+   "why": "1.8V LDO from 3.3V with its 1V8 caps"
+  },
+  {
+   "name": "xmos_core",
+   "role": "core",
+   "refs": [
+    "U802",
+    "X801",
+    "R801",
+    "R804",
+    "R805",
+    "C801",
+    "C803",
+    "C806",
+    "C814",
+    "C815",
+    "C817",
+    "C818",
+    "C820",
+    "C821",
+    "C822",
+    "C823",
+    "C824",
+    "C825",
+    "C826",
+    "C827",
+    "C828",
+    "FB801",
+    "FB803",
+    "FB802"
+   ],
+   "anchor": "U802",
+   "near": [
+    "xmos_io",
+    "ldo_1v8",
+    "buck_0v9",
+    "mic"
+   ],
+   "why": "XMOS xvf3800-class QFN with crystal, core VDD decaps and ferrites"
+  },
+  {
+   "name": "xmos_io",
+   "role": "core",
+   "refs": [
+    "U804",
+    "R807",
+    "R808",
+    "Q801",
+    "R809",
+    "R811",
+    "J802",
+    "C808",
+    "C809",
+    "C810",
+    "C811",
+    "C812",
+    "C829",
+    "C831",
+    "C813",
+    "R806",
+    "U803",
+    "R815",
+    "R816"
+   ],
+   "anchor": "U804",
+   "near": [
+    "xmos_core",
+    "mute"
+   ],
+   "why": "QSPI flash, reset and JTAG header with VDDIO decaps"
+  },
+  {
+   "name": "mic",
+   "role": "interface",
+   "refs": [
+    "U805",
+    "U806",
+    "R810",
+    "R814",
+    "R817",
+    "R818",
+    "R820",
+    "R821",
+    "R822",
+    "C830",
+    "C832",
+    "C833",
+    "C834",
+    "C835"
+   ],
+   "anchor": "U805",
+   "near": [
+    "xmos_core",
+    "mute"
+   ],
+   "why": "PDM mic buffer and mic supply, VDD_MIC decaps"
+  },
+  {
+   "name": "mute",
+   "role": "interface",
+   "refs": [
+    "U801",
+    "R802",
+    "R803",
+    "C805",
+    "R812",
+    "R813",
+    "Q802",
+    "D801"
+   ],
+   "anchor": "U801",
+   "near": [
+    "mic",
+    "xmos_io"
+   ],
+   "why": "mute toggle logic and its transistor"
+  },
+  {
+   "name": "ui",
+   "role": "interface",
+   "refs": [
+    "SW201",
+    "SW202",
+    "R201",
+    "R202",
+    "R203",
+    "R204",
+    "C201",
+    "C202",
+    "C203",
+    "R819"
+   ],
+   "anchor": "SW201",
+   "near": [
+    "xmos_core"
+   ],
+   "why": "boot and reset buttons, encoder pulls"
+  },
+  {
+   "name": "audio_dac",
+   "role": "audio",
+   "refs": [
+    "U701",
+    "R701",
+    "R702",
+    "R703",
+    "R704",
+    "R705",
+    "R706",
+    "R707",
+    "C701",
+    "C702",
+    "C703",
+    "C704",
+    "C705",
+    "C706",
+    "C707",
+    "C708",
+    "C709"
+   ],
+   "anchor": "U701",
+   "near": [
+    "audio_amp",
+    "xmos_core"
+   ],
+   "why": "stereo DAC with its supply decaps and line-level filters"
+  },
+  {
+   "name": "audio_amp",
+   "role": "audio",
+   "refs": [
+    "U702",
+    "FB1",
+    "FB2",
+    "FB3",
+    "FB4",
+    "R708",
+    "R709",
+    "R710",
+    "R711",
+    "R712",
+    "C710",
+    "C711",
+    "C712",
+    "C713",
+    "C714",
+    "C715",
+    "C716",
+    "C719",
+    "C720",
+    "C721",
+    "C722",
+    "C723",
+    "C724",
+    "C725",
+    "C726",
+    "C717",
+    "C718",
+    "C727",
+    "C728",
+    "C604",
+    "C605"
+   ],
+   "anchor": "U702",
+   "near": [
+    "audio_dac",
+    "usb_in"
+   ],
+   "why": "class-D speaker amp with output ferrites and bootstrap caps; PVCC decoupling C717/C718/C727/C728 and VBUS bulk C604/C605 at the amp"
+  },
+  {
+   "name": "sensor",
+   "role": "sensor",
+   "refs": [
+    "U501",
+    "R501",
+    "R502",
+    "C501",
+    "C502",
+    "C503",
+    "C504"
+   ],
+   "anchor": "U501",
+   "near": [
+    "buck_3v3"
+   ],
+   "why": "environment sensor on I2C with its supply decaps"
+  },
+  {
+   "name": "led",
+   "role": "ui",
+   "refs": [
+    "U601",
+    "R601",
+    "C601",
+    "C602",
+    "LED601"
+   ],
+   "anchor": "U601",
+   "near": [
+    "buck_5v"
+   ],
+   "why": "LED driver and its series resistor; LED601 connector (fixed) with its +5V bulk/decap C601, C602"
+  }
+ ]
+}
