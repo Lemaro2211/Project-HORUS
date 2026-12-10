@@ -775,7 +775,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "../../../Downloads/ha-voice-satellite.glb",
+      "step": "../Board_STEP/ha-voice-satellite.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""

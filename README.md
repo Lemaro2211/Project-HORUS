@@ -26,6 +26,17 @@ An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 an
 - 2x10 GPIO expansion header (+5V, +3.3V, GND, I2C, free GPIOs)
 - USB-C power, 4-layer board, 100 x 75 mm
 
+## Case
+
+A 3D-printable case is included. The editable source is a SolidCraft project, and ready-to-use exports are provided for printing.
+
+- **Editable source (SolidCraft):** [`hardware/case/solidcraft/`](hardware/case/solidcraft/)
+- **STEP (for other CAD tools):** [`hardware/case/step/`](hardware/case/step/)
+- **Print files (STL / 3MF):** [`hardware/case/print/`](hardware/case/print/)
+- **Board 3D model:** [`docs/3d/project-horus.step`](docs/3d/project-horus.step) and [`hardware/kicad/ha-voice-satellite.step`](hardware/kicad/ha-voice-satellite.step)
+
+Details, print settings and the license of the case are in [`hardware/case/README.md`](hardware/case/README.md).
+
 ## Repository layout
 
 | Folder | Contents | License |
@@ -33,8 +44,8 @@ An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 an
 | `hardware/kicad/` | KiCad schematic and PCB | CC BY-NC-SA 4.0 |
 | `hardware/gerber/` | Fabrication files (JLCPCB) | CC BY-NC-SA 4.0 |
 | `hardware/bom/` | Bill of materials | CC BY-NC-SA 4.0 |
-| `hardware/case/` | 3D-printable case | CC BY 4.0 |
-| `docs/` | Documentation, images and info video | CC BY-NC-SA 4.0 |
+| `hardware/case/` | 3D-printable case: SolidCraft source, STEP, STL/3MF | CC BY 4.0 |
+| `docs/` | Documentation, images, 3D model and info video | CC BY-NC-SA 4.0 |
 | `firmware/esphome/` | ESPHome configuration | MIT |
 
 ## License

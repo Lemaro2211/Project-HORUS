@@ -23,3 +23,6 @@ hardware/kicad/*.kicad_prl
 hardware/kicad/fp-info-cache
 hardware/kicad/_autosave-*
 hardware/kicad/untitled.kicad_sch
+.history/
+hardware/case/.~*
+*.sc.bak
