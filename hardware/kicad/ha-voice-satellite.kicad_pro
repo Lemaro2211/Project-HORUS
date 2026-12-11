@@ -213,7 +213,11 @@
         }
       ],
       "track_widths": [
-        0.0
+        0.0,
+        0.127,
+        0.254,
+        0.381,
+        0.508
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -1040,6 +1044,12 @@
           "label": "CL",
           "name": "CL",
           "show": false
+        },
+        {
+          "group_by": false,
+          "label": "LCSC",
+          "name": "LCSC",
+          "show": false
         }
       ],
       "filter_string": "",
@@ -1090,7 +1100,7 @@
         "uuid": "12e7b8e9-e1c6-4d15-9563-c7e61d5dec82"
       }
     ],
-    "used_designators": "#PWR6,#PWR20,#PWR215-216,C605,C720,C727-728,FB3-4,J1,R1",
+    "used_designators": "#PWR6,#PWR20,#PWR181-187,#PWR215-216,C605,C720,C727-728,FB3-4,J1,R1,R42,U8",
     "variants": []
   },
   "sheets": [
@@ -1105,6 +1115,10 @@
     [
       "ee42f600-3259-4688-8814-271cc3bbab1e",
       "Power"
+    ],
+    [
+      "c48136d4-ccda-489d-97a9-dfc028379815",
+      "RF RX-TX"
     ],
     [
       "4149218b-31da-4988-bef8-e15c04b94aa4",
