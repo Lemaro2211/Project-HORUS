@@ -2246,7 +2246,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0c5987b4-1cae-4be9-82c6-a5124a318704")
-		(property "Reference" "C122"
+		(property "Reference" "C403"
 			(at 162.56 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2321,7 +2321,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C122")
+					(reference "C403")
 					(unit 1)
 				)
 			)
@@ -2339,7 +2339,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "0cf1d01f-1f60-4f1a-b72d-049a79bdea26")
-		(property "Reference" "U8"
+		(property "Reference" "U401"
 			(at 114.3 63.4298 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2491,7 +2491,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "U8")
+					(reference "U401")
 					(unit 1)
 				)
 			)
@@ -2508,7 +2508,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0f68331b-2a97-4f3e-b845-e0a00dc93acf")
-		(property "Reference" "L131"
+		(property "Reference" "L401"
 			(at 137.16 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2581,7 +2581,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "L131")
+					(reference "L401")
 					(unit 1)
 				)
 			)
@@ -2598,7 +2598,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1547cd82-ce0d-4480-93db-ff7842dd3c26")
-		(property "Reference" "#PWR0911"
+		(property "Reference" "#PWR0413"
 			(at 175.26 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -2660,7 +2660,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0911")
+					(reference "#PWR0413")
 					(unit 1)
 				)
 			)
@@ -2678,7 +2678,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "23f1dd51-9ec0-4b90-88e5-112d5da70da5")
-		(property "Reference" "#PWR06"
+		(property "Reference" "#PWR0409"
 			(at 64.77 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -2739,7 +2739,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR06")
+					(reference "#PWR0409")
 					(unit 1)
 				)
 			)
@@ -2756,7 +2756,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "289a3ba6-9b24-4a51-b49a-5a36bdb97804")
-		(property "Reference" "L121"
+		(property "Reference" "L404"
 			(at 124.206 87.63 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2831,7 +2831,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "L121")
+					(reference "L404")
 					(unit 1)
 				)
 			)
@@ -2848,7 +2848,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "324d1f5f-50a8-45b0-be19-fb448ded527c")
-		(property "Reference" "#PWR0904"
+		(property "Reference" "#PWR0420"
 			(at 118.11 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2910,7 +2910,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0904")
+					(reference "#PWR0420")
 					(unit 1)
 				)
 			)
@@ -2927,7 +2927,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "37a69d33-54ac-4527-9d91-e7d1b3d9a7ea")
-		(property "Reference" "C401"
+		(property "Reference" "C405"
 			(at 60.96 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3002,7 +3002,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C401")
+					(reference "C405")
 					(unit 1)
 				)
 			)
@@ -3019,7 +3019,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "37ebcb28-8718-4170-9de1-c1c5f9c02e83")
-		(property "Reference" "#PWR0901"
+		(property "Reference" "#PWR0416"
 			(at 88.9 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -3082,7 +3082,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0901")
+					(reference "#PWR0416")
 					(unit 1)
 				)
 			)
@@ -3100,7 +3100,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3d40d304-201f-4ee1-a21f-86196a1be95a")
-		(property "Reference" "#PWR0183"
+		(property "Reference" "#PWR0407"
 			(at 107.95 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -3161,7 +3161,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0183")
+					(reference "#PWR0407")
 					(unit 1)
 				)
 			)
@@ -3178,7 +3178,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3e42e2b3-f085-44da-b154-69d7f3d06a18")
-		(property "Reference" "#PWR0905"
+		(property "Reference" "#PWR0418"
 			(at 120.65 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -3240,7 +3240,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0905")
+					(reference "#PWR0418")
 					(unit 1)
 				)
 			)
@@ -3257,7 +3257,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "42cff9b8-388c-445a-b810-ba391e7c2116")
-		(property "Reference" "#PWR0903"
+		(property "Reference" "#PWR0414"
 			(at 58.42 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -3319,7 +3319,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0903")
+					(reference "#PWR0414")
 					(unit 1)
 				)
 			)
@@ -3337,7 +3337,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "49ce9809-64ef-45c3-874a-af2fdf464152")
-		(property "Reference" "#PWR0181"
+		(property "Reference" "#PWR0410"
 			(at 107.95 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -3398,7 +3398,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0181")
+					(reference "#PWR0410")
 					(unit 1)
 				)
 			)
@@ -3415,7 +3415,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "55bd16ef-ca58-455e-b55c-da0fba31cbc2")
-		(property "Reference" "C402"
+		(property "Reference" "C409"
 			(at 120.65 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3490,7 +3490,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C402")
+					(reference "C409")
 					(unit 1)
 				)
 			)
@@ -3507,7 +3507,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "56f41c4f-41f2-4117-b7d3-2004a3a8b37c")
-		(property "Reference" "#PWR0907"
+		(property "Reference" "#PWR0419"
 			(at 133.35 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -3569,7 +3569,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0907")
+					(reference "#PWR0419")
 					(unit 1)
 				)
 			)
@@ -3586,7 +3586,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "5d28c5a9-8457-4d12-86b8-75c292547474")
-		(property "Reference" "C121"
+		(property "Reference" "C406"
 			(at 137.16 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3659,7 +3659,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C121")
+					(reference "C406")
 					(unit 1)
 				)
 			)
@@ -3677,7 +3677,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "66f2f8db-650d-4a2b-968c-9bf4c3b8b0e7")
-		(property "Reference" "#PWR0187"
+		(property "Reference" "#PWR0403"
 			(at 88.9 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -3737,7 +3737,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0187")
+					(reference "#PWR0403")
 					(unit 1)
 				)
 			)
@@ -3754,7 +3754,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6c4495d5-8516-49b0-8ba0-1be658c5753a")
-		(property "Reference" "L123"
+		(property "Reference" "L403"
 			(at 167.64 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3827,7 +3827,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "L123")
+					(reference "L403")
 					(unit 1)
 				)
 			)
@@ -3844,7 +3844,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6ebe993c-4e7e-461d-8fcc-920b294d73ac")
-		(property "Reference" "#PWR0909"
+		(property "Reference" "#PWR0415"
 			(at 129.54 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -3906,7 +3906,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0909")
+					(reference "#PWR0415")
 					(unit 1)
 				)
 			)
@@ -3923,7 +3923,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "746775fe-1c6a-4887-95e9-3274b8018b6b")
-		(property "Reference" "C123"
+		(property "Reference" "C404"
 			(at 177.8 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3998,7 +3998,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C123")
+					(reference "C404")
 					(unit 1)
 				)
 			)
@@ -4015,7 +4015,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "82366dfa-ab00-4a60-b0de-c02c49e23de9")
-		(property "Reference" "C124"
+		(property "Reference" "C407"
 			(at 132.08 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4090,7 +4090,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C124")
+					(reference "C407")
 					(unit 1)
 				)
 			)
@@ -4107,7 +4107,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "86e9e2c9-4505-4d80-b4cd-d3789dae51fe")
-		(property "Reference" "J9"
+		(property "Reference" "J401"
 			(at 198.12 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4182,7 +4182,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "J9")
+					(reference "J401")
 					(unit 1)
 				)
 			)
@@ -4200,7 +4200,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "89d3ad4a-04eb-415e-ba92-f540007f9de5")
-		(property "Reference" "#PWR0182"
+		(property "Reference" "#PWR0408"
 			(at 107.95 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -4261,7 +4261,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0182")
+					(reference "#PWR0408")
 					(unit 1)
 				)
 			)
@@ -4278,7 +4278,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8ad72179-3327-4e9a-a646-80f0d81a801d")
-		(property "Reference" "X2"
+		(property "Reference" "X401"
 			(at 127 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4443,7 +4443,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "X2")
+					(reference "X401")
 					(unit 1)
 				)
 			)
@@ -4460,7 +4460,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "92591827-eac0-450b-8ff1-3faf1c93b845")
-		(property "Reference" "C403"
+		(property "Reference" "C408"
 			(at 138.43 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4535,7 +4535,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C403")
+					(reference "C408")
 					(unit 1)
 				)
 			)
@@ -4552,7 +4552,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "94c3acdc-c2b8-4e73-bcfc-c86187e018cf")
-		(property "Reference" "#PWR0910"
+		(property "Reference" "#PWR0412"
 			(at 160.02 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -4614,7 +4614,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0910")
+					(reference "#PWR0412")
 					(unit 1)
 				)
 			)
@@ -4632,7 +4632,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "aedb2d43-f3ad-4d09-bc3b-4bbb6e5469bd")
-		(property "Reference" "#PWR0184"
+		(property "Reference" "#PWR0405"
 			(at 91.44 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -4692,7 +4692,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0184")
+					(reference "#PWR0405")
 					(unit 1)
 				)
 			)
@@ -4709,7 +4709,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b490cb23-5d0e-4460-8d3b-a23d62e5db0f")
-		(property "Reference" "#PWR0902"
+		(property "Reference" "#PWR0404"
 			(at 86.36 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4772,7 +4772,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0902")
+					(reference "#PWR0404")
 					(unit 1)
 				)
 			)
@@ -4789,7 +4789,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ba6feca9-559e-48ad-8725-4c1024e535d7")
-		(property "Reference" "#PWR0906"
+		(property "Reference" "#PWR0417"
 			(at 135.89 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -4851,7 +4851,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0906")
+					(reference "#PWR0417")
 					(unit 1)
 				)
 			)
@@ -4868,7 +4868,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cac90a02-eef1-48cc-bb18-29eb57992ea6")
-		(property "Reference" "L122"
+		(property "Reference" "L402"
 			(at 152.4 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4941,7 +4941,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "L122")
+					(reference "L402")
 					(unit 1)
 				)
 			)
@@ -4959,7 +4959,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ceec11d8-1fd2-4cda-8148-c261b9a3edc4")
-		(property "Reference" "#PWR0185"
+		(property "Reference" "#PWR0402"
 			(at 83.82 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -5019,7 +5019,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0185")
+					(reference "#PWR0402")
 					(unit 1)
 				)
 			)
@@ -5036,7 +5036,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d5bc8a84-757e-4e59-a45a-9867db93143e")
-		(property "Reference" "C131"
+		(property "Reference" "C401"
 			(at 122.936 61.214 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5111,7 +5111,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C131")
+					(reference "C401")
 					(unit 1)
 				)
 			)
@@ -5128,7 +5128,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "db11c661-55a4-47e8-aba1-485e8804b1bf")
-		(property "Reference" "#PWR0912"
+		(property "Reference" "#PWR0411"
 			(at 198.12 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -5190,7 +5190,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0912")
+					(reference "#PWR0411")
 					(unit 1)
 				)
 			)
@@ -5301,7 +5301,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "ecaef9e7-c24b-4c5e-9010-9b29401a2c7e")
-		(property "Reference" "#PWR0186"
+		(property "Reference" "#PWR0401"
 			(at 78.74 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -5361,7 +5361,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0186")
+					(reference "#PWR0401")
 					(unit 1)
 				)
 			)
@@ -5378,7 +5378,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "eff1f43e-6396-4c13-b0a0-b8b7bbca0a50")
-		(property "Reference" "C125"
+		(property "Reference" "C402"
 			(at 182.88 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5451,7 +5451,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "C125")
+					(reference "C402")
 					(unit 1)
 				)
 			)
@@ -5468,7 +5468,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f9c31f22-6d56-498a-8aa9-e4d76892685a")
-		(property "Reference" "#PWR0908"
+		(property "Reference" "#PWR0406"
 			(at 129.54 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -5530,7 +5530,7 @@
 		(instances
 			(project "ha-voice-satellite"
 				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/c48136d4-ccda-489d-97a9-dfc028379815"
-					(reference "#PWR0908")
+					(reference "#PWR0406")
 					(unit 1)
 				)
 			)

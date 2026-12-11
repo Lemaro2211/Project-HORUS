@@ -787,8 +787,8 @@
   "schematic": {
     "annotate_start_num": 0,
     "annotation": {
-      "method": 0,
-      "sort_order": 0
+      "method": 1,
+      "sort_order": 1
     },
     "bom_export_filename": "${PROJECTNAME}.csv",
     "bom_fmt_presets": [],
@@ -1100,7 +1100,7 @@
         "uuid": "12e7b8e9-e1c6-4d15-9563-c7e61d5dec82"
       }
     ],
-    "used_designators": "#PWR6,#PWR20,#PWR181-187,#PWR215-216,C605,C720,C727-728,FB3-4,J1,R1,R42,U8",
+    "used_designators": "#FLG301-306,#FLG801-805,#PWR6,#PWR20,#PWR181-190,#PWR201-216,#PWR301-333,#PWR401-420,#PWR501-513,#PWR601-612,#PWR701-725,#PWR801-878,C201-203,C301-313,C401-409,C501-504,C601-602,C605,C701-709,C720,C727-728,C801-835,D801,FB3-4,FB801-803,IR_LED601,IR_Receive601,J1,J4,J201-203,J301,J401,J501,J701,J801-802,L301-302,L401-404,LED601,MK801-802,Q601,Q801-802,R1,R42,R201,R301-309,R401,R501-502,R601-604,R701-703,R801-822,SW201-202,U8,U201,U301-305,U401,U501,U601,U701,U801-806,X401,X801",
     "variants": []
   },
   "sheets": [
