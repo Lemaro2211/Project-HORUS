@@ -3,4 +3,5 @@
 	(lib (name "xmos") (type "KiCad") (uri "${KIPRJMOD}/xmos.pretty") (options "") (descr ""))
 	(lib (name "lcsc") (type "KiCad") (uri "${KIPRJMOD}/lcsc.pretty") (options "") (descr ""))
 	(lib (name "KiCad") (type "Table") (uri "/usr/share/kicad/template/fp-lib-table") (options "") (descr ""))
+	(lib (name "EasyEDA") (type "KiCad") (uri "${KIPRJMOD}/EasyEDA.pretty") (options "") (descr ""))
 )
