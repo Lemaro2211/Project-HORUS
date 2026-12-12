@@ -2,6 +2,22 @@
 
 3D-printable case for the HORUS voice satellite (100 x 75 mm board). It is designed parametrically in SolidCraft, so you can change dimensions and re-export.
 
+## Overview
+
+<p align="center">
+  <img src="images/case_exploded.png" alt="Exploded view of the HORUS case with board, standoffs, encoder and mute switch" width="600">
+</p>
+
+Exploded view of the current design, rendered from [`case.step`](case.step). From top to bottom: top half of the case with the Cherry MX mute switch and the rotary encoder, the HORUS board on four M3x15 standoffs, the bottom cover, and the TPU foot. The parts are pulled apart vertically only; positions are as in the SolidCraft model.
+
+<p align="center">
+  <img src="images/case_parts.png" alt="The three printed parts of the HORUS case" width="500">
+</p>
+
+The three printed parts on their own: case top, bottom cover and TPU foot.
+
+> These images show the current state of the design and will change as the case is updated.
+
 ## Files
 
 | Path | Contents |
@@ -10,6 +26,7 @@
 | [`case.step`](case.step) | STEP export of the whole case, for other CAD tools |
 | [`3mf/`](3mf/) | Print files, one per part (preliminary, see below) |
 | [`stl/`](stl/) | The same parts as STL (preliminary, see below) |
+| [`images/`](images/) | Renders of the case used in this README |
 | [`reference_models/`](reference_models/) | Part models used to fit the case: Cherry MX switch, EC11 rotary encoder, M3x15 standoff |
 | [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step) | Board model the case is fitted to |
 
