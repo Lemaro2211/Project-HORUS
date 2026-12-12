@@ -7,10 +7,25 @@
 | Path | Contents |
 |---|---|
 | [`HORUS_CASE.sc`](HORUS_CASE.sc) | Editable SolidCraft project. This is the source of everything else. |
+| [`case.step`](case.step) | STEP export of the whole case, for other CAD tools |
+| [`3mf/`](3mf/) | Print files, one per part (preliminary, see below) |
+| [`stl/`](stl/) | The same parts as STL (preliminary, see below) |
 | [`reference_models/`](reference_models/) | Part models used to fit the case: Cherry MX switch, EC11 rotary encoder, M3x15 standoff |
 | [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step) | Board model the case is fitted to |
 
-Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP or STL from there for slicing or other CAD tools.
+Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, STL or 3MF from there for slicing or other CAD tools.
+
+## Print files
+
+> **Preliminary.** The 3MF and STL files are early exports for test prints. The case is still being changed, so they may be out of date compared to `HORUS_CASE.sc`. If in doubt, export fresh files from the SolidCraft project.
+
+| Part | 3MF | STL | Material |
+|---|---|---|---|
+| Top half of the case | [`case_top.3mf`](3mf/case_top.3mf) | [`case_top.stl`](stl/case_top.stl) | PETG or PLA |
+| Bottom cover | [`bottom_cover.3mf`](3mf/bottom_cover.3mf) | [`bottom_cover.stl`](stl/bottom_cover.stl) | PETG or PLA |
+| Foot | [`foot_tpu.3mf`](3mf/foot_tpu.3mf) | [`foot_tpu.stl`](stl/foot_tpu.stl) | TPU |
+
+Use 3MF if your slicer supports it (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura). It keeps units and scale. STL is there for everything else.
 
 ## Parts you need besides the printed case
 
@@ -51,7 +66,7 @@ These are starting points. Adjust them for your printer and check the first prin
 
 | Setting | Suggestion |
 |---|---|
-| Material | PETG or PLA. PETG handles warm rooms better. |
+| Material | PETG or PLA for the case, TPU for the foot. PETG handles warm rooms better. |
 | Layer height | 0.2 mm |
 | Walls | 3 perimeters or more |
 | Infill | 15 to 20 % |
