@@ -516,7 +516,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Sensor:BME680"
+		(symbol "Sensor:BME280"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -532,7 +532,7 @@
 					)
 				)
 			)
-			(property "Value" "BME680"
+			(property "Value" "BME280"
 				(at 7.62 11.43 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -542,8 +542,8 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_LGA:Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering"
-				(at 36.83 -11.43 0)
+			(property "Footprint" "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering"
+				(at 38.1 -11.43 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -553,7 +553,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://ae-bst.resource.bosch.com/media/_tech/media/datasheets/BST-BME680-DS001.pdf"
+			(property "Datasheet" "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -564,7 +564,7 @@
 					)
 				)
 			)
-			(property "Description" "4-in-1 sensor, gas, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"
+			(property "Description" "3-in-1 sensor, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -575,7 +575,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "Bosch gas pressure humidity temperature environment environmental measurement digital"
+			(property "ki_keywords" "Bosch pressure humidity temperature environment environmental measurement digital"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -586,7 +586,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "*LGA*3x3mm*P0.8mm*Clockwise*"
+			(property "ki_fp_filters" "*LGA*2.5x2.5mm*P0.65mm*Clockwise*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -597,7 +597,7 @@
 					)
 				)
 			)
-			(symbol "BME680_0_1"
+			(symbol "BME280_0_1"
 				(rectangle
 					(start -10.16 10.16)
 					(end 10.16 -10.16)
@@ -610,7 +610,7 @@
 					)
 				)
 			)
-			(symbol "BME680_1_1"
+			(symbol "BME280_1_1"
 				(pin power_in line
 					(at -2.54 -15.24 90)
 					(length 5.08)
@@ -2819,7 +2819,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Sensor:BME680")
+		(lib_id "Sensor:BME280")
 		(at 152.4 88.9 0)
 		(unit 1)
 		(body_style 1)
@@ -2841,7 +2841,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "BME680"
+		(property "Value" "BME280"
 			(at 140.97 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2852,8 +2852,8 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_LGA:Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering"
-			(at 189.23 100.33 0)
+		(property "Footprint" "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering"
+			(at 190.5 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2863,7 +2863,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://ae-bst.resource.bosch.com/media/_tech/media/datasheets/BST-BME680-DS001.pdf"
+		(property "Datasheet" "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
 			(at 152.4 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -2874,7 +2874,7 @@
 				)
 			)
 		)
-		(property "Description" "4-in-1 sensor, gas, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"
+		(property "Description" "3-in-1 sensor, humidity, pressure, temperature, I2C and SPI interface, 1.71-3.6V, LGA-8"
 			(at 152.4 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3234,19 +3234,19 @@
 		(members "0703451a-dfc5-454d-a67e-d54e19709552" "082d82ad-e6e5-43b8-96b5-6d6b0e0282e8"
 			"0cbf03a1-d6ae-41f4-a756-b570e47ad81c" "0d3c0ade-a146-45fd-85ab-2d65f22ba47d"
 			"10abd223-63d3-4f66-8aab-dfdf6d6b6a06" "1bff6954-7019-4352-a3eb-d6d4535eca2d"
-			"26fed4c7-d9af-4cca-b946-1929e219d24d" "3c0a6508-f21b-41ea-8fc4-f4dbaa0a76fb"
-			"3f89d815-9287-4091-bca4-f939a0b3186a" "49c6c686-5ed4-459d-b989-80bfd1f2be4d"
-			"4c41f540-a4b9-44f3-9e88-a715f2add595" "4edbf1e0-2e55-4e14-a6f5-48066b9a8fc7"
-			"516a3d25-58b2-445b-80a6-007b9c6c22b6" "582241c7-0356-4d69-929e-f754433cc309"
-			"651ff104-99d7-42e6-bfd6-3d8812f70726" "6cec7389-fe2d-427c-8d5c-e41cad4afdd8"
-			"700b739a-5a7c-45c3-a642-32d85b0d1bf5" "75bb0d27-05f0-47ab-9c20-134f1bef3f5d"
-			"7c1e3016-9378-4654-a2c8-957f5933e5f9" "7ecc12fc-4c58-46a8-a5ee-b30c30fef5c6"
-			"8f2cbf0d-d167-4a7a-bbf6-a322e28b4240" "9302cfa9-bf40-4510-b65a-7aed521f55c2"
-			"9d3e0a97-42bf-44e6-8d41-00c7b75a47f4" "b1e7e97c-40d5-44b1-95f5-24b8f82b9454"
-			"cc360a09-ff91-4369-a391-2945881b34dd" "d44eb460-3d9f-4c04-b328-b814277ace1a"
-			"d901a024-f8d1-446f-9b45-e6a89c06c677" "d90b1b34-6fe2-4a57-adc7-5b57ed0c0141"
-			"dfcda040-1536-41d7-93bc-93e49ed37aa6" "ea90b0dd-2070-41d6-8c16-983257be588e"
-			"f4bae3ea-80c4-4a30-a426-836cbd1d543d"
+			"26fed4c7-d9af-4cca-b946-1929e219d24d" "3523a694-422d-4a66-85ff-877e8cf275a9"
+			"3c0a6508-f21b-41ea-8fc4-f4dbaa0a76fb" "3f89d815-9287-4091-bca4-f939a0b3186a"
+			"49c6c686-5ed4-459d-b989-80bfd1f2be4d" "4c41f540-a4b9-44f3-9e88-a715f2add595"
+			"4edbf1e0-2e55-4e14-a6f5-48066b9a8fc7" "516a3d25-58b2-445b-80a6-007b9c6c22b6"
+			"582241c7-0356-4d69-929e-f754433cc309" "651ff104-99d7-42e6-bfd6-3d8812f70726"
+			"6cec7389-fe2d-427c-8d5c-e41cad4afdd8" "700b739a-5a7c-45c3-a642-32d85b0d1bf5"
+			"75bb0d27-05f0-47ab-9c20-134f1bef3f5d" "7c1e3016-9378-4654-a2c8-957f5933e5f9"
+			"7ecc12fc-4c58-46a8-a5ee-b30c30fef5c6" "8f2cbf0d-d167-4a7a-bbf6-a322e28b4240"
+			"9302cfa9-bf40-4510-b65a-7aed521f55c2" "9d3e0a97-42bf-44e6-8d41-00c7b75a47f4"
+			"b1e7e97c-40d5-44b1-95f5-24b8f82b9454" "cc360a09-ff91-4369-a391-2945881b34dd"
+			"d44eb460-3d9f-4c04-b328-b814277ace1a" "d901a024-f8d1-446f-9b45-e6a89c06c677"
+			"d90b1b34-6fe2-4a57-adc7-5b57ed0c0141" "dfcda040-1536-41d7-93bc-93e49ed37aa6"
+			"ea90b0dd-2070-41d6-8c16-983257be588e" "f4bae3ea-80c4-4a30-a426-836cbd1d543d"
 		)
 	)
 )
