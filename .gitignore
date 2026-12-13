@@ -27,3 +27,4 @@ hardware/kicad/untitled.kicad_sch
 hardware/case/.~*
 *.sc.bak
 *.bak
+/hardware/case/reference_models/Radar/HLK-LD2450/HLK-LD2450-3D.step
