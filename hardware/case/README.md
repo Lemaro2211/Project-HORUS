@@ -27,7 +27,7 @@ The three printed parts on their own: case top, bottom cover and TPU foot.
 | [`3mf/`](3mf/) | Print files, one per part (preliminary, see below) |
 | [`stl/`](stl/) | The same parts as STL (preliminary, see below) |
 | [`images/`](images/) | Renders of the case used in this README |
-| [`reference_models/`](reference_models/) | Part models used to fit the case: Cherry MX switch, EC11 rotary encoder, M3x15 standoff |
+| [`reference_models/`](reference_models/) | Part models used to fit the case. Only the M3x15 standoff is in the repo, the others are not (see [Reference models](#reference-models)). |
 | [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step) | Board model the case is fitted to |
 
 Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, STL or 3MF from there for slicing or other CAD tools.
@@ -51,6 +51,9 @@ Use 3MF if your slicer supports it (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura)
 | HORUS PCB | Current revision, 100 x 75 mm |
 | 4x M3 heat-set inserts | Melted into the case with a soldering iron. The holes in the case are **4.6 mm**. The standoffs screw into them. |
 | 4x M3x15 standoffs | Hex 5.5 mm, male/female with a 6 mm stud. They go in the four 3.2 mm corner holes. |
+| HLK-LD2450 radar module (optional) | Hi-Link mmWave presence sensor. Needs the radar adapter, see the radar section below. |
+| 2x M2 heat-set inserts, **3 mm long** (optional) | For fixing the radar. Melted into the radar adapter. |
+| 2x M2 screws (optional) | For the radar. Length still open, see the radar section. |
 | Rotary encoder | EC11-style with push switch, see the encoder section below |
 | Cherry MX style switch | Mic-mute button, fits a 14 x 14 mm cut-out |
 | 433 MHz antenna | Connects to the U.FL connector J401 |
@@ -68,6 +71,34 @@ Before you solder the cables, **shorten the legs** of the encoder by about **5 t
 The shaft is used at about 12 mm above the bushing, so the knob and the case wall are sized for that.
 
 > The EC11 model in `reference_models/` is a reference for the outline only. Real parts differ by a few tenths of a millimetre, so measure yours before printing.
+
+## Radar (HLK-LD2450), optional
+
+The radar is optional. The case only takes the radar together with the **radar adapter** (the radar spacer). Without the adapter the radar cannot be built into this case, and the case works fine without a radar.
+
+The radar is fixed with **two M2 screws** into **two M2 heat-set inserts that are 3 mm long**. The inserts are melted into the radar adapter the same way as the M3 inserts (straight and flush, iron not too hot). The screw length is **not decided yet**. It depends on the final adapter and the thickness of the radar board, so note it here once it is fixed.
+
+Things to keep in mind:
+
+- **Distance to the wall:** The radar sits on two printed posts on the inside of the wall. The posts are 7 x 7 mm and 12.4 mm long, so the front of the radar board (the side with the antenna) is **12.4 mm** from the inside of the wall. This is one of the distances the Hi-Link manual recommends between antenna and wall. The posts are joined to the wall along their full length, so they print without supports. Do not shorten them: with a different distance the signal can get worse.
+- **Wall in front of the radar:** The case wall in front of the module is about **1.4 mm** thick. At this thickness the radar sees through it with almost no loss. Keep the wall flat and the same thickness over the whole antenna area, with no ribs, screw heads or logo embossing in front of it.
+- **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
+- **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The screws of the case stay the same and do not get longer. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
+- **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
+- **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
+- **Connection:** The radar plugs into J501 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
+
+## Reference models
+
+The case is fitted with the manufacturers' part models. Only the M3x15 standoff is in `reference_models/` in this repo. The other models are not redistributed because their licence is unclear. If you want to open or change the case in SolidCraft with all parts in place, download them yourself and put them in `hardware/case/reference_models/` (these folders are in `.gitignore`):
+
+| Part | Where to get it |
+|---|---|
+| HLK-LD2450 radar | [Hi-Link folder](https://drive.google.com/drive/folders/1kTt0Z3hjKKrIF3OCIDGdwQ4KotDJ8SGA), file `HLK-LD2450--3D.zip`. Unpack to `reference_models/Radar/HLK-LD2450/`. |
+| Cherry MX switch (`SW-TH_MX1A-11NW`) | KiCad 3D library, folder `CherryMX.3dshapes` |
+| EC11 encoder (`SW-TH_EC11E15244G1`) | KiCad 3D library, folder `EC11.3dshapes` |
+
+You only need these to edit the case. The print files in `3mf/` and `stl/` work without them.
 
 ## Mic-mute button
 
@@ -98,9 +129,11 @@ Tips:
 
 1. Solder the board and test it before closing the case.
 2. Melt the four M3 heat-set inserts into the case with a soldering iron (straight and flush), let them cool, then screw the four standoffs into them.
-3. Shorten the encoder legs, solder the cables, and mount the encoder and the mute switch.
-4. Plug in the antenna at J401 and route the cable so it does not press on the board.
-5. Set the board into the case and close it.
+3. Optional, only with the radar adapter: melt the M2 inserts into the adapter and fix the radar with M2 screws.
+4. Shorten the encoder legs, solder the cables, and mount the encoder and the mute switch.
+5. Plug in the antenna at J401 and route the cable so it does not press on the board.
+6. Optional: plug the radar cable into J501.
+7. Set the board into the case and close it.
 
 ## Fit check
 
@@ -111,6 +144,9 @@ The case is fitted to the current board outline, including the notch at the top 
 - [ ] Design an encoder knob (fits the shortened EC11 shaft, 6 mm flatted)
 - [ ] Design a keycap for the Cherry MX mute switch
 - [ ] Choose the M3 heat-set inserts and note their length in this README (the hole is 4.6 mm)
+- [ ] Decide the M2 screw length for the radar and note it here
+- [ ] Check that the radar cable has enough room to plug in at the radar's JST connector
+- [ ] Note the hole diameter for the 3 mm M2 inserts
 
 ## License
 

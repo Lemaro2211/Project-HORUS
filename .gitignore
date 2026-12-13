@@ -28,3 +28,7 @@ hardware/case/.~*
 *.sc.bak
 *.bak
 /hardware/case/reference_models/Radar/HLK-LD2450/HLK-LD2450-3D.step
+hardware/case/reference_models/CherryMX.3dshapes/
+hardware/case/reference_models/CherryMX.3dshapes/
+hardware/case/reference_models/EC11.3dshapes/
+hardware/case/reference_models/Radar/
