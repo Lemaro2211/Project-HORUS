@@ -1,0 +1,40 @@
+name: Idea or feature request
+description: Suggest an improvement or a new feature
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it about?
+      options:
+        - Board
+        - Case
+        - ESPHome firmware
+        - XMOS firmware
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the idea and what you want to do with it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this useful?
+      description: What can you not do today, and how would this change it?
+  - type: textarea
+    id: ideas
+    attributes:
+      label: Ideas for a solution
+      description: Parts, pins, ESPHome components or a sketch, if you have any.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I would be willing to work on this myself.

@@ -1,0 +1,51 @@
+name: Problem with the board, case or firmware
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The more you tell me, the faster I can find the cause.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is affected?
+      options:
+        - Board (schematic or layout)
+        - Case (print or fit)
+        - ESPHome firmware
+        - XMOS firmware
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Board revision or commit
+      description: For example V3, or the commit hash you built from.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Measurements and logs
+      description: Voltages on the rails (5 V, 3.3 V, 1.8 V, 0.9 V), log output from the UART, DRC or ERC messages, anything that helps.
+      render: text
+  - type: textarea
+    id: build
+    attributes:
+      label: How was it built?
+      description: Who made the PCB, which parts you used (and any substitutes), reflow or hand soldering, printer and material for the case.
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos or screenshots
+      description: Drag images in here.

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ESPHome documentation
+    url: https://esphome.io/
+    about: Questions about ESPHome in general are better answered there.
