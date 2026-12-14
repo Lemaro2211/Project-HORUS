@@ -43,7 +43,7 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 
 ## Audio master clock
 
-I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. Like the Voice PE (R146), HORUS connects **U802 pin 14 (X1D11) to pin 43 (X0D36)** through a 0 Ω resistor, and the firmware uses X0D36 as `PORT_MCLK2_IN_OUT` on tile 0.
+I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. Like the Voice PE (R146), HORUS connects **U802 pin 14 (X1D11, net `XMOS_MCLK`) to pin 43 (X0D36, net `XMOS_MCLK2`)** through the 0 Ω resistor **R823**, and the firmware uses X0D36 as `PORT_MCLK2_IN_OUT` on tile 0.
 
 **Do not leave this resistor off.** Without it bus 2 gets no clock and the ESP gets no microphone audio. Playback still works, because bus 1 runs on tile 1. The resistor is there so the link can be opened while debugging and the clock can be probed on its pads.
 
