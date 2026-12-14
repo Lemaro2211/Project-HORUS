@@ -1,0 +1,27 @@
+From f0e66eaa68c04a44d6792ff13f979373121fc3d5 Mon Sep 17 00:00:00 2001
+From: Project HORUS <horus@invalid>
+Date: Mon, 14 Dec 2026 22:45:51 +0100
+Subject: [PATCH] Remove use of internal Tools API (XTC 15.3 compatibility)
+
+Backport of xmos/fwk_rtos commit 180633d4. XTC 15.3 no longer provides the
+internal _XCORE_ENTSP macro, which breaks the RTOS kernel entry assembly.
+---
+ modules/rtos_support/src/rtos_interrupt_impl.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/modules/rtos_support/src/rtos_interrupt_impl.h b/modules/rtos_support/src/rtos_interrupt_impl.h
+index 37e25014..55a4ebe7 100644
+--- a/modules/rtos_support/src/rtos_interrupt_impl.h
++++ b/modules/rtos_support/src/rtos_interrupt_impl.h
+@@ -24,7 +24,7 @@
+     .issue_mode single; \
+     .cc_top _XCORE_INTERRUPT_PERMITTED(root_function).function,_XCORE_INTERRUPT_PERMITTED(root_function); \
+     _XCORE_INTERRUPT_PERMITTED(root_function):; \
+-      _XCORE_ENTSP(_XCORE_STACK_ALIGN(5)); \
++      ENTSP_lu6 _XCORE_STACK_ALIGN(5); \
+       /* Save CP into SP[4] */ \
+       ldaw r11, cp[0]; \
+       stw r11, sp[4];  \
+-- 
+2.43.0
+

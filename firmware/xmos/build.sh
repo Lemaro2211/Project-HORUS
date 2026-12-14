@@ -48,6 +48,14 @@ for p in "${HERE}"/patches/*.patch; do
     echo "    $(basename "$p")"
     git apply --whitespace=nowarn "$p"
 done
+# Patches for submodules live in patches/<submodule path>/, e.g.
+# patches/modules/rtos/*.patch is applied inside modules/rtos.
+while IFS= read -r p; do
+    rel="${p#"${HERE}/patches/"}"
+    sub="$(dirname "$rel")"
+    echo "    ${rel}"
+    git -C "${sub}" apply --whitespace=nowarn "$p"
+done < <(find "${HERE}/patches" -mindepth 2 -name '*.patch' | sort)
 BSP="src/ffva/bsp_config/HORUS"
 mkdir -p "${BSP}"
 cp "${HERE}/bsp/HORUS/HORUS.xn" "${HERE}/bsp/HORUS/HORUS.cmake" "${BSP}/"

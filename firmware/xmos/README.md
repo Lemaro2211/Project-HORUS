@@ -15,7 +15,7 @@ HORUS uses the XMOS pin-out of the [Home Assistant Voice PE](https://github.com/
 | [`bsp/HORUS/HORUS.xn`](bsp/HORUS/HORUS.xn) | Board description: port map, annotated with HORUS net names and U802 pins |
 | [`bsp/HORUS/HORUS.cmake`](bsp/HORUS/HORUS.cmake) | Board support target |
 | [`bsp/ffva_int_horus.cmake`](bsp/ffva_int_horus.cmake) | HORUS build targets |
-| [`patches/`](patches/) | Source changes to upstream (DAC passthrough, build hooks) |
+| [`patches/`](patches/) | Source changes to upstream (DAC passthrough, build hooks). Patches in subfolders apply inside that submodule, e.g. `patches/modules/rtos/`. |
 
 The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies it from upstream.
 
@@ -37,6 +37,7 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 
 1. **DAC passthrough.** On the Voice PE the ESP feeds the codec directly. On HORUS the PCM5102A only gets data from the XU316. The patch copies every playback frame received on X1D00 to X1D34 (one frame, 21 µs, of delay).
 2. **USB off.** The XU316 USB pins are not connected on HORUS (and X1D09, the Voice PE's VBUS sense, is tied to GND), so USB DFU is disabled. Updates go over I2C instead.
+3. **XTC 15.3 support.** The pinned Voice PE code uses an internal toolchain macro that XTC 15.3 removed. [`patches/modules/rtos/`](patches/modules/rtos/) backports the XMOS fix (xmos/fwk_rtos commit 180633d4).
 
 ## Audio master clock
 
