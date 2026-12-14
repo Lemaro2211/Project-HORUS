@@ -1,0 +1,763 @@
+# =============================================================================
+# PROJECT HORUS - ESPHome configuration for the ESP32-S3 (U201)
+#
+# Status: validates with ESPHome 2026.11, NOT yet tested on hardware.
+# Pins and polarities were checked against the KiCad netlist
+# (hardware/kicad/ha-voice-satellite.kicad_pcb). See README.md in this folder
+# for the I2S contract the XMOS firmware has to follow.
+# =============================================================================
+
+substitutions:
+  name: horus
+  friendly_name: HORUS
+  # Number of LEDs on the ARGB strip connected to LED601.
+  led_count: "16"
+  # Gain applied to the wake word audio. The Voice PE uses 4 with its XMOS
+  # firmware; lower it if wake words trigger too easily.
+  wake_word_gain: "4"
+  # XMOS firmware the ESP installs on the XU316 over I2C. Fill these in from
+  # a GitHub release of firmware/xmos (see firmware/xmos/README.md) and
+  # uncomment the "firmware:" block under voice_kit.
+  xmos_fw_version: "0.1.0"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+  min_version: 2026.11.0   # version this config was validated with
+  project:
+    name: lemaro2211.project-horus
+    version: "0.1.0"
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: update_leds
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB      # ESP32-S3-WROOM-1 N8R8 (8 MB flash, 8 MB octal PSRAM)
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # Recommended for audio + wake word (same as the HA Voice PE firmware)
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB: "y"
+
+psram:
+  mode: octal          # WROOM-1 R8 modules use octal PSRAM (IO35-37 are taken)
+  speed: 80MHz
+
+logger:
+  hardware_uart: UART0   # J201: TX IO43, RX IO44
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  on_client_connected:
+    - script.execute: start_wake_word
+    - script.execute: update_leds
+  on_client_disconnected:
+    - voice_assistant.stop:
+    - micro_wake_word.stop:
+    - script.execute: update_leds
+  # Actions Home Assistant can call, e.g. esphome.horus_send_ir_nec
+  actions:
+    - action: send_ir_nec
+      variables:
+        address: int
+        command: int
+      then:
+        - remote_transmitter.transmit_nec:
+            transmitter_id: ir_tx
+            address: !lambda "return address;"
+            command: !lambda "return command;"
+    - action: send_ir_raw
+      variables:
+        code: int[]
+        carrier_frequency: int
+      then:
+        - remote_transmitter.transmit_raw:
+            transmitter_id: ir_tx
+            code: !lambda "return code;"
+            carrier_frequency: !lambda "return carrier_frequency;"
+    - action: send_rf_raw
+      variables:
+        code: int[]
+        repeats: int
+      then:
+        - remote_transmitter.transmit_raw:
+            transmitter_id: rf_tx
+            code: !lambda "return code;"
+            repeat:
+              times: !lambda "return repeats < 1 ? 1 : repeats;"
+              wait_time: 10ms
+
+ota:
+  - platform: esphome
+    encryption: {}       # reuses the API encryption key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "HORUS Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+# ==================================================================== XMOS
+# The voice_kit component from the Home Assistant Voice PE resets the XU316
+# (IO12 high = reset through Q801), reads its firmware version, selects what
+# the two mic channels carry and can update the XMOS firmware over I2C.
+external_components:
+  - source:
+      type: git
+      url: https://github.com/esphome/home-assistant-voice-pe
+      ref: dev
+    components: [voice_kit]
+    refresh: 1d
+
+voice_kit:
+  id: xmos
+  i2c_id: i2c_bus
+  reset_pin: GPIO12        # XU316_RST
+  channel_0_stage: AGC     # slot 0 -> speech recognition (voice_assistant)
+  channel_1_stage: NS      # slot 1 -> wake word (micro_wake_word)
+  # firmware:
+  #   url: https://github.com/Lemaro2211/Project-HORUS/releases/download/xmos-v${xmos_fw_version}/horus_xmos_${xmos_fw_version}_upgrade.bin
+  #   version: ${xmos_fw_version}
+  #   md5: 00000000000000000000000000000000  # from the .md5 file of the release
+
+# ============================================================== global state
+globals:
+  # What the voice assistant is doing, drives the LEDs.
+  # 0 idle, 1 waiting for command, 2 listening, 3 thinking, 4 replying, 5 error
+  - id: va_phase
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+# ===================================================================== buses
+i2c:
+  id: i2c_bus
+  sda: GPIO8           # I2C_SDA, 4.7k pull-up R501
+  scl: GPIO9           # I2C_SCL, 4.7k pull-up R502
+  frequency: 100kHz    # shared with the XMOS and the expansion header J203
+  scan: true
+
+spi:
+  id: spi_bus
+  clk_pin: GPIO40      # CC_SCK
+  mosi_pin: GPIO41     # CC_MOSI
+  miso_pin: GPIO42     # CC_MISO
+
+uart:
+  id: radar_uart
+  tx_pin: GPIO17       # RADAR_TX -> J501 pin 4 (LD2450 RX)
+  rx_pin: GPIO18       # RADAR_RX <- J501 pin 3 (LD2450 TX)
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+# ===================================================================== audio
+# The XMOS XU316 is the I2S clock master on both buses, the ESP is secondary.
+#   Bus 1 (IO6 BCLK / IO7 LRCK / IO10 data): playback, ESP -> XMOS -> PCM5102A
+#       48 kHz, 32 bit, stereo. The PCM5102A shares BCLK/LRCK, its data
+#       (I2S_DAC_DIN) and soft-mute (RST_DAC) come from the XMOS.
+#   Bus 2 (IO13 BCLK / IO14 LRCK / IO15 data): microphones, XMOS -> ESP
+#       16 kHz, 32 bit, stereo. Slot 0 = processed audio for speech
+#       recognition, slot 1 = audio for the wake word engine.
+i2s_audio:
+  - id: i2s_out
+    i2s_bclk_pin: GPIO6      # I2S_BCLK
+    i2s_lrclk_pin: GPIO7     # I2S_LRCK
+  - id: i2s_in
+    i2s_bclk_pin: GPIO13     # I2S2_BCLK
+    i2s_lrclk_pin: GPIO14    # I2S2_LRCLK
+
+microphone:
+  - platform: i2s_audio
+    id: xmos_mics
+    i2s_audio_id: i2s_in
+    i2s_din_pin: GPIO15      # I2S2_DATA
+    adc_type: external
+    pdm: false
+    i2s_mode: secondary
+    channel: stereo
+    sample_rate: 16000
+    bits_per_sample: 32bit
+
+speaker:
+  # Hardware output on I2S bus 1
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_out
+    i2s_dout_pin: GPIO10     # I2S_DIN_SEC
+    dac_type: external
+    i2s_mode: secondary
+    channel: stereo
+    sample_rate: 48000
+    bits_per_sample: 32bit
+    buffer_duration: 100ms
+    timeout: never           # keep the bus running, the XMOS is the master
+
+  # Mixes announcements (TTS, timers) over music
+  - platform: mixer
+    id: mixing_speaker
+    output_speaker: i2s_speaker
+    num_channels: 2
+    source_speakers:
+      - id: announcement_mixer_input
+        timeout: never
+      - id: media_mixer_input
+        timeout: never
+
+  # Bring every stream to the fixed bus rate (the secondary I2S can't change it)
+  - platform: resampler
+    id: announcement_resampler
+    output_speaker: announcement_mixer_input
+    sample_rate: 48000
+    bits_per_sample: 16
+  - platform: resampler
+    id: media_resampler
+    output_speaker: media_mixer_input
+    sample_rate: 48000
+    bits_per_sample: 16
+
+media_player:
+  - platform: speaker
+    id: horus_player
+    name: None
+    volume_increment: 0.05
+    volume_initial: 0.5
+    volume_min: 0.0
+    volume_max: 1.0
+    announcement_pipeline:
+      speaker: announcement_resampler
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 1
+    media_pipeline:
+      speaker: media_resampler
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+    on_volume:
+      - script.execute: show_volume
+    on_announcement:
+      # Duck music while the assistant talks
+      - mixer_speaker.apply_ducking:
+          id: media_mixer_input
+          decibel_reduction: 20
+          duration: 0.0s
+    on_state:
+      - if:
+          condition:
+            and:
+              - not:
+                  voice_assistant.is_running:
+              - not:
+                  media_player.is_announcing:
+          then:
+            - mixer_speaker.apply_ducking:
+                id: media_mixer_input
+                decibel_reduction: 0
+                duration: 1.0s
+
+micro_wake_word:
+  id: mww
+  microphone:
+    microphone: xmos_mics
+    channels: 1
+    gain_factor: ${wake_word_gain}
+  # Each model gets a switch in Home Assistant to enable/disable it.
+  models:
+    - model: okay_nabu
+    - model: hey_jarvis
+    - model: hey_mycroft
+  vad:
+  on_wake_word_detected:
+    - if:
+        condition:
+          voice_assistant.is_running:
+        then:
+          # Wake word while it is answering = barge in / cancel
+          - voice_assistant.stop:
+        else:
+          - voice_assistant.start:
+              wake_word: !lambda "return wake_word;"
+
+voice_assistant:
+  id: va
+  microphone:
+    microphone: xmos_mics
+    channels: 0
+  media_player: horus_player
+  micro_wake_word: mww
+  noise_suppression_level: 0   # the XMOS does the voice processing
+  auto_gain: 0dBFS
+  volume_multiplier: 1.0
+  on_wake_word_detected:
+    - lambda: "id(va_phase) = 1;"
+    - script.execute: update_leds
+  on_listening:
+    - lambda: "id(va_phase) = 2;"
+    - script.execute: update_leds
+  on_stt_vad_end:
+    - lambda: "id(va_phase) = 3;"
+    - script.execute: update_leds
+  on_tts_start:
+    - lambda: "id(va_phase) = 4;"
+    - script.execute: update_leds
+  on_end:
+    - wait_until:
+        condition:
+          not:
+            media_player.is_announcing:
+        timeout: 30s
+    - lambda: "id(va_phase) = 0;"
+    - mixer_speaker.apply_ducking:
+        id: media_mixer_input
+        decibel_reduction: 0
+        duration: 1.0s
+    - script.execute: update_leds
+  on_error:
+    - lambda: "id(va_phase) = 5;"
+    - script.execute: update_leds
+    - delay: 2s
+    - lambda: "id(va_phase) = 0;"
+    - script.execute: update_leds
+  on_client_connected:
+    - script.execute: start_wake_word
+  on_client_disconnected:
+    - micro_wake_word.stop:
+
+# =================================================================== scripts
+script:
+  # Show the volume on the ring for 3 s (as in the HORUS video)
+  - id: show_volume
+    mode: restart
+    then:
+      - light.turn_on:
+          id: leds
+          effect: "Volume"
+          brightness: 60%
+      - delay: 3s
+      - script.execute: update_leds
+
+  # Start wake word detection unless the mics are muted or HA is not there.
+  - id: start_wake_word
+    mode: restart
+    then:
+      - if:
+          condition:
+            and:
+              - api.connected:
+              - binary_sensor.is_off: mic_muted
+              - not:
+                  micro_wake_word.is_running:
+          then:
+            - micro_wake_word.start:
+
+  # Single place that decides what the LEDs show.
+  - id: update_leds
+    mode: restart
+    then:
+      - if:
+          condition:
+            binary_sensor.is_on: mic_muted
+          then:
+            - light.turn_on:
+                id: leds
+                effect: none
+                brightness: 30%
+                red: 100%
+                green: 0%
+                blue: 0%
+          else:
+            - if:
+                condition:
+                  not:
+                    api.connected:
+                then:
+                  - light.turn_on:
+                      id: leds
+                      effect: "No connection"
+                      red: 100%
+                      green: 45%
+                      blue: 0%
+                else:
+                  - lambda: |-
+                      auto call = id(leds).turn_on();
+                      switch (id(va_phase)) {
+                        case 1: case 2:
+                          call.set_rgb(0.0, 0.4, 1.0);
+                          call.set_effect("Listening");
+                          break;
+                        case 3:
+                          call.set_rgb(0.0, 0.4, 1.0);
+                          call.set_effect("Thinking");
+                          break;
+                        case 4:
+                          call.set_rgb(0.0, 1.0, 0.6);
+                          call.set_effect("Replying");
+                          break;
+                        case 5:
+                          call.set_rgb(1.0, 0.0, 0.0);
+                          call.set_effect("Error");
+                          break;
+                        default:
+                          id(leds).turn_off().perform();
+                          return;
+                      }
+                      call.perform();
+
+# ================================================================== buttons
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: diagnostic
+
+# =================================================================== inputs
+binary_sensor:
+  # The mute button J802 toggles the 74LVC1G74 (U805). MUTE_ON high disables
+  # the mic buffers U803 in hardware. ESP_MUTE_DET reaches IO4 through the
+  # Schottky D801 (cathode on the buffered MUTE_ON), so the diode can only pull
+  # the pin low: internal pull-up needed, pin HIGH = muted.
+  - platform: gpio
+    id: mic_muted
+    name: "Microphone muted"
+    icon: mdi:microphone-off
+    pin:
+      number: GPIO4      # ESP_MUTE_DET
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 30ms
+    on_press:
+      - voice_assistant.stop:
+      - micro_wake_word.stop:
+      - script.execute: update_leds
+    on_release:
+      - script.execute: start_wake_word
+      - script.execute: update_leds
+
+  # Encoder push button (J202 pin 3), switches to GND
+  - platform: gpio
+    id: knob_button
+    name: "Knob button"
+    pin:
+      number: GPIO2      # ENC_SW
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on_off: 20ms
+    on_multi_click:
+      # Press: play / pause music (or stop the assistant while it talks)
+      - timing:
+          - ON for at most 600ms
+          - OFF for at least 50ms
+        then:
+          - if:
+              condition:
+                or:
+                  - voice_assistant.is_running:
+                  - media_player.is_announcing:
+              then:
+                - voice_assistant.stop:
+                - media_player.stop:
+                    id: horus_player
+                    announcement: true
+              else:
+                - media_player.toggle: horus_player
+      # Hold for 1 s: talk to the assistant without the wake word
+      - timing:
+          - ON for at least 1s
+        then:
+          - if:
+              condition:
+                voice_assistant.is_running:
+              then:
+                - voice_assistant.stop:
+              else:
+                - if:
+                    condition:
+                      media_player.is_announcing:
+                    then:
+                      - media_player.stop:
+                          id: horus_player
+                          announcement: true
+                    else:
+                      - if:
+                          condition:
+                            binary_sensor.is_off: mic_muted
+                          then:
+                            - voice_assistant.start:
+
+  # ---- LD2450 presence (radar is optional, mounted on the HORUS adapter)
+  - platform: ld2450
+    has_target:
+      name: "Presence"
+    has_moving_target:
+      name: "Moving target"
+    has_still_target:
+      name: "Still target"
+
+sensor:
+  # EC11 on J202 (A = pin 1, B = pin 2, common = GND)
+  - platform: rotary_encoder
+    id: knob
+    name: "Knob"
+    internal: true
+    pin_a:
+      number: GPIO5      # ENC_A
+      mode:
+        input: true
+        pullup: true
+    pin_b:
+      number: GPIO16     # ENC_B
+      mode:
+        input: true
+        pullup: true
+    # 1 step per full quadrature cycle. EC11 with 30 detents / 15 pulses
+    # needs 2 here, if one detent only moves the volume every other click.
+    resolution: 1
+    on_clockwise:
+      - media_player.volume_up: horus_player
+    on_anticlockwise:
+      - media_player.volume_down: horus_player
+
+  # BME280 (U501), SDO tied to GND -> address 0x76
+  - platform: bme280_i2c
+    i2c_id: i2c_bus
+    address: 0x76
+    update_interval: 60s
+    temperature:
+      name: "Temperature"
+      oversampling: 4x
+      # The board heats the sensor a bit. Calibrate against a reference
+      # thermometer once the case is closed and adjust the offset.
+      filters:
+        - offset: 0.0
+    humidity:
+      name: "Humidity"
+      oversampling: 4x
+    pressure:
+      name: "Pressure"
+      oversampling: 4x
+
+  - platform: ld2450
+    target_count:
+      name: "Presence target count"
+    still_target_count:
+      name: "Still target count"
+    moving_target_count:
+      name: "Moving target count"
+    zone_1:
+      target_count:
+        name: "Zone 1 people"
+    zone_2:
+      target_count:
+        name: "Zone 2 people"
+    zone_3:
+      target_count:
+        name: "Zone 3 people"
+    target_1:
+      x:
+        name: "Target 1 X"
+        disabled_by_default: true
+      y:
+        name: "Target 1 Y"
+        disabled_by_default: true
+      distance:
+        name: "Target 1 distance"
+        disabled_by_default: true
+    target_2:
+      x:
+        name: "Target 2 X"
+        disabled_by_default: true
+      y:
+        name: "Target 2 Y"
+        disabled_by_default: true
+      distance:
+        name: "Target 2 distance"
+        disabled_by_default: true
+    target_3:
+      x:
+        name: "Target 3 X"
+        disabled_by_default: true
+      y:
+        name: "Target 3 Y"
+        disabled_by_default: true
+      distance:
+        name: "Target 3 distance"
+        disabled_by_default: true
+
+  - platform: wifi_signal
+    name: "WiFi signal"
+    update_interval: 60s
+
+# ==================================================================== radar
+ld2450:
+  id: radar
+  uart_id: radar_uart
+
+number:
+  - platform: ld2450
+    presence_timeout:
+      name: "Presence timeout"
+    # Up to three rectangular zones (mm, radar at 0/0). Set them in Home
+    # Assistant, e.g. sofa, desk, door.
+    zone_1:
+      x1:
+        name: "Zone 1 X1"
+      y1:
+        name: "Zone 1 Y1"
+      x2:
+        name: "Zone 1 X2"
+      y2:
+        name: "Zone 1 Y2"
+    zone_2:
+      x1:
+        name: "Zone 2 X1"
+      y1:
+        name: "Zone 2 Y1"
+      x2:
+        name: "Zone 2 X2"
+      y2:
+        name: "Zone 2 Y2"
+    zone_3:
+      x1:
+        name: "Zone 3 X1"
+      y1:
+        name: "Zone 3 Y1"
+      x2:
+        name: "Zone 3 X2"
+      y2:
+        name: "Zone 3 Y2"
+
+select:
+  - platform: ld2450
+    zone_type:
+      name: "Radar zone mode"
+
+text_sensor:
+  - platform: ld2450
+    version:
+      name: "Radar firmware"
+
+# ===================================================================== light
+light:
+  # LED_DATA goes through the 74AHCT1G125 (U601) level shifter to 5 V.
+  - platform: esp32_rmt_led_strip
+    id: leds
+    name: "LED strip"
+    pin: GPIO21          # LED_DATA
+    num_leds: ${led_count}
+    chipset: WS2812
+    channel_colors: GRB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    # The S3 has 8 RMT blocks of 48 symbols (4 TX, 4 RX) shared by the LED
+    # strip, both transmitters and both receivers - keep these budgets.
+    rmt_symbols: 48
+    # 470 uF on 5 V. At full white each LED draws ~60 mA - mind the supply.
+    effects:
+      - pulse:
+          name: "Listening"
+          transition_length: 500ms
+          update_interval: 500ms
+          min_brightness: 30%
+          max_brightness: 80%
+      - addressable_scan:
+          name: "Thinking"
+          move_interval: 50ms
+          scan_width: 3
+      - pulse:
+          name: "Replying"
+          transition_length: 250ms
+          update_interval: 250ms
+          min_brightness: 40%
+          max_brightness: 90%
+      - strobe:
+          name: "Error"
+          colors:
+            - state: true
+              brightness: 80%
+              red: 100%
+              green: 0%
+              blue: 0%
+              duration: 200ms
+            - state: false
+              duration: 200ms
+      - addressable_lambda:
+          name: "Volume"
+          update_interval: 50ms
+          lambda: |-
+            const float vol = id(horus_player).volume;
+            const int lit = (int) roundf(vol * it.size());
+            for (int i = 0; i < it.size(); i++) {
+              it[i] = (i < lit) ? Color(255, 140, 20) : Color::BLACK;
+            }
+      - pulse:
+          name: "No connection"
+          transition_length: 1500ms
+          update_interval: 1500ms
+          min_brightness: 5%
+          max_brightness: 30%
+
+# ================================================================== infrared
+remote_transmitter:
+  # VSMB10940 driven low-side by Q601 (BSS138), pin high = LED on
+  - id: ir_tx
+    pin: GPIO38          # IR_Send
+    carrier_duty_percent: 50%
+    non_blocking: true
+
+  # CC1101 GDO0 = TX data in asynchronous ASK/OOK mode
+  - id: rf_tx
+    pin: GPIO48          # CC_GDO0
+    carrier_duty_percent: 100%
+    non_blocking: true
+    on_transmit:
+      - cc1101.begin_tx: cc1101_radio
+    on_complete:
+      - cc1101.begin_rx: cc1101_radio
+
+remote_receiver:
+  # TSOP75238 (38 kHz), output active low
+  - id: ir_rx
+    pin:
+      number: GPIO39     # IR_Receive
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    tolerance: 25%
+    rmt_symbols: 96
+    dump: all
+
+  # CC1101 GDO2 = RX data in asynchronous ASK/OOK mode
+  - id: rf_rx
+    pin: GPIO11          # CC_GDO2
+    filter: 200us
+    idle: 4ms
+    tolerance: 50%
+    rmt_symbols: 96
+    dump: raw
+
+# ================================================================== 433 MHz
+# Check your local rules before transmitting. In the EU (SRD band 433.05 -
+# 434.79 MHz) the limit is 10 mW ERP.
+cc1101:
+  id: cc1101_radio
+  spi_id: spi_bus
+  cs_pin: GPIO47         # CC_CS
+  frequency: 433.92MHz
+  modulation_type: ASK/OOK
+  output_power: 10

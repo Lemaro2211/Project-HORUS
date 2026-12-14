@@ -1,0 +1,93 @@
+From 3584ee72798a4e8a82e690e8f196919af98fc57f Mon Sep 17 00:00:00 2001
+From: Project HORUS <horus@invalid>
+Date: Mon, 14 Dec 2026 00:57:36 +0100
+Subject: [PATCH] HORUS: DAC passthrough and board/target hooks
+
+---
+ src/ffva/bsp_config/bsp_config.cmake |  3 +++
+ src/ffva/ffva.cmake                  |  1 +
+ src/ffva/src/main.c                  | 33 ++++++++++++++++++++++++++++
+ 3 files changed, 37 insertions(+)
+
+diff --git a/src/ffva/bsp_config/bsp_config.cmake b/src/ffva/bsp_config/bsp_config.cmake
+index b965bb4..088cfb9 100644
+--- a/src/ffva/bsp_config/bsp_config.cmake
++++ b/src/ffva/bsp_config/bsp_config.cmake
+@@ -1 +1,4 @@
+ include(${CMAKE_CURRENT_LIST_DIR}/NC-VOICE-KIT/NC-VOICE-KIT.cmake)
++
++# PROJECT HORUS board (added by firmware/xmos/build.sh)
++include(${CMAKE_CURRENT_LIST_DIR}/HORUS/HORUS.cmake)
+diff --git a/src/ffva/ffva.cmake b/src/ffva/ffva.cmake
+index 22371b9..2ec54f0 100644
+--- a/src/ffva/ffva.cmake
++++ b/src/ffva/ffva.cmake
+@@ -86,6 +86,7 @@ endif()
+ # XMOS Example Design Targets
+ #**********************
+ include(${CMAKE_CURRENT_LIST_DIR}/ffva_int.cmake)
++include(${CMAKE_CURRENT_LIST_DIR}/ffva_int_horus.cmake)
+ include(${CMAKE_CURRENT_LIST_DIR}/ffva_ua.cmake)
+ 
+ #**********************
+diff --git a/src/ffva/src/main.c b/src/ffva/src/main.c
+index a7b100d..1ab6f3c 100644
+--- a/src/ffva/src/main.c
++++ b/src/ffva/src/main.c
+@@ -271,6 +271,24 @@ int audio_pipeline_output(void *output_app_data,
+     return AUDIO_PIPELINE_FREE_FRAME;
+ }
+ 
++#ifndef appconfHORUS_DAC_PASSTHROUGH
++#define appconfHORUS_DAC_PASSTHROUGH 0
++#endif
++
++#if appconfHORUS_DAC_PASSTHROUGH
++/*
++ * PROJECT HORUS: the PCM5102A gets its data (I2S_DAC_DIN, X1D34) only from
++ * the XU316. The playback the ESP32-S3 sends on I2S_DIN_SEC (X1D00) is
++ * forwarded sample by sample to the DAC, one I2S frame later. The same
++ * samples are downsampled to 16 kHz below and used as the AEC reference, so
++ * the echo canceller sees exactly what the DAC plays.
++ *
++ * Both filter callbacks run in the I2S thread of i2s1, so no locking is
++ * needed.
++ */
++static int32_t horus_dac_frame[2];
++#endif
++
+ RTOS_I2S_APP_SEND_FILTER_CALLBACK_ATTR
+ size_t i2s_send_upsample_cb(rtos_i2s_t *ctx, void *app_data, int32_t *i2s_frame, size_t i2s_frame_size, int32_t *send_buf, size_t samples_available)
+ {
+@@ -279,6 +297,14 @@ size_t i2s_send_upsample_cb(rtos_i2s_t *ctx, void *app_data, int32_t *i2s_frame,
+ 
+     xassert(i2s_frame_size == 2);
+ 
++#if appconfHORUS_DAC_PASSTHROUGH
++    if (ctx == i2s1_ctx) {
++        i2s_frame[0] = horus_dac_frame[0];
++        i2s_frame[1] = horus_dac_frame[1];
++        return 0; /* nothing is taken from the (unused) send buffer */
++    }
++#endif
++
+     i2s_frame[0] = send_buf[0];
+     i2s_frame[1] = send_buf[1];
+ 
+@@ -319,6 +345,13 @@ size_t i2s_send_downsample_cb(rtos_i2s_t *ctx, void *app_data, int32_t *i2s_fram
+ 
+     xassert(i2s_frame_size == 2);
+ 
++#if appconfHORUS_DAC_PASSTHROUGH
++    if (ctx == i2s1_ctx) {
++        horus_dac_frame[0] = i2s_frame[0];
++        horus_dac_frame[1] = i2s_frame[1];
++    }
++#endif
++
+     switch (i) {
+     case 0:
+         i = 1;
+-- 
+2.43.0
+

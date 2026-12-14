@@ -1,0 +1,70 @@
+# Builds the XMOS XU316 firmware in the official XMOS builder image
+# (contains the XTC tools, so no XMOS account is needed).
+# Push a tag like "xmos-v0.1.0" to publish the binaries as a GitHub release.
+name: XMOS firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/xmos/**"
+      - ".github/workflows/xmos-firmware.yml"
+    tags: ["xmos-v*"]
+  pull_request:
+    paths:
+      - "firmware/xmos/**"
+      - ".github/workflows/xmos-firmware.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  XCORE_BUILDER: ghcr.io/xmos/xcore_builder:latest
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches firmware/xmos/VERSION
+        if: startsWith(github.ref, 'refs/tags/xmos-v')
+        run: |
+          test "xmos-v$(cat firmware/xmos/VERSION)" = "${GITHUB_REF_NAME}" \
+            || { echo "Tag ${GITHUB_REF_NAME} does not match VERSION $(cat firmware/xmos/VERSION)"; exit 1; }
+
+      - name: Pull XMOS builder image
+        run: docker pull "${XCORE_BUILDER}"
+
+      - name: Build
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "${GITHUB_WORKSPACE}:/work" -w /work \
+            "${XCORE_BUILDER}" bash -l firmware/xmos/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horus-xmos-firmware
+          path: firmware/xmos/out/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/xmos-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: horus-xmos-firmware
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" out/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "XMOS firmware ${GITHUB_REF_NAME#xmos-v}" \
+            --notes "XU316 firmware for PROJECT HORUS. Flash the .xe over JTAG once, later updates go through ESPHome (upgrade .bin)."

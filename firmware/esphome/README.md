@@ -1,0 +1,80 @@
+# HORUS ESPHome configuration
+
+ESPHome configuration for the ESP32-S3 (U201) on the HORUS board.
+
+> **Status: untested on hardware.** [`horus.yaml`](horus.yaml) passes full validation and code generation with ESPHome 2026.11.3, and every pin and polarity was checked against the KiCad netlist. It needs the XMOS firmware from [`../xmos/`](../xmos/) on the XU316, and audio bus 2 needs the [board change described there](../xmos/README.md#required-board-change).
+
+## Files
+
+| File | Contents |
+|---|---|
+| [`horus.yaml`](horus.yaml) | Main configuration |
+| [`secrets.yaml.example`](secrets.yaml.example) | Template for `secrets.yaml` (Wi-Fi, API key). `secrets.yaml` is ignored by git. |
+
+## Getting started
+
+1. Copy `secrets.yaml.example` to `secrets.yaml` and fill it in. Generate the API key with `openssl rand -base64 32`.
+2. Adjust the substitutions at the top of `horus.yaml`, especially `led_count`.
+3. Flash over J201 the first time (see [`../README.md`](../README.md#flashing-the-esp32-s3)): `esphome run horus.yaml`.
+4. Home Assistant discovers the device. Enter the same API key when you add it.
+
+Requires ESPHome 2026.11 or newer (`min_version` in the YAML). The `voice_kit` component is pulled from the [Home Assistant Voice PE repository](https://github.com/esphome/home-assistant-voice-pe) at build time.
+
+## What is implemented
+
+| Feature | How |
+|---|---|
+| Wake word | `micro_wake_word` with `okay_nabu`, `hey_jarvis`, `hey_mycroft` and VAD. Each model gets an on/off switch in Home Assistant. Runs only while Home Assistant is connected and the mics are not muted. Saying the wake word while the assistant is answering cancels the answer. |
+| Voice assistant | `voice_assistant` on mic slot 0, replies through the media player, so music is ducked by 20 dB while it talks. |
+| Microphones | `i2s_audio` microphone, I2S bus 2, secondary mode, 16 kHz, 32 bit, stereo |
+| Audio output | `i2s_audio` speaker on I2S bus 1 → `mixer` → two `resampler`s → `speaker` media player with separate announcement and media pipelines |
+| Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
+| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: play/pause (or stop the assistant while it talks). Hold 1 s: talk to the assistant without the wake word. |
+| Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
+| Climate | BME280 at 0x76: temperature, humidity, pressure |
+| LEDs | Status display: red = muted, amber pulse = no Home Assistant connection, blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error. Also controllable as a normal light. |
+| Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
+| 433 MHz | CC1101 in ASK/OOK mode at 433.92 MHz, GDO0 = TX data, GDO2 = RX data. Received codes go to the log (raw), send with `esphome.horus_send_rf_raw`. |
+| XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
+| Diagnostics | Wi-Fi signal, restart button |
+
+## Hardware details used by the config
+
+These come from the netlist, not just the net names:
+
+- **XMOS reset:** IO12 drives the gate of Q801 (BSS138), which pulls `RST_N` low. IO12 **high = XMOS in reset**. R814 (470 k) keeps the XMOS running while the ESP boots. `voice_kit` pulses the reset at boot; it uses the same polarity as on the Voice PE, so no inversion is needed.
+- **Mute detect:** `MUTE_ON` high disables the mic buffers U803 (muted). It reaches IO4 through U803 and the Schottky diode D801, which can only pull the pin low. The ESP internal pull-up is required, and IO4 **high = muted**.
+- **LED data:** goes through a 74AHCT1G125 (U601, non-inverting) to 5 V and a 470 Ω series resistor.
+- **IR LED:** low-side switched by Q601, IO38 high = LED on.
+- **IR receiver:** TSOP75238 output, active low.
+- **Radar:** J501 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
+- **BME280:** SDO is tied to GND, so the address is 0x76.
+- **RMT:** the S3 has 8 RMT memory blocks. The LED strip, two transmitters and two receivers share them, so the config sets `rmt_symbols` explicitly. Do not raise these without lowering another one.
+
+## I2S contract with the XMOS firmware
+
+The ESP is the I2S **secondary** on both buses, the XMOS generates all clocks. This is the same as on the Voice PE, and the firmware in [`../xmos/`](../xmos/) implements it.
+
+| | Bus 1 – playback | Bus 2 – microphones |
+|---|---|---|
+| ESP pins | BCLK IO6, LRCK IO7, data IO10 (`I2S_DIN_SEC`, ESP output) | BCLK IO13, LRCK IO14, data IO15 (`I2S2_DATA`, ESP input) |
+| Direction | ESP → XMOS → PCM5102A (`I2S_DAC_DIN`) | XMOS → ESP |
+| Sample rate | 48 kHz | 16 kHz |
+| Format | Philips I2S, 32-bit slots, stereo | Philips I2S, 32-bit slots, stereo |
+| Content | Left/right audio, passed through to the DAC | Left (slot 0): processed audio for speech recognition. Right (slot 1): audio for wake word detection. Both may carry the same signal. |
+
+Other expectations:
+
+- The XMOS releases `RST_DAC` (PCM5102A `XSMT`) once the DAC clocks are stable.
+- The clocks should keep running continuously. The ESP speaker uses `timeout: never`.
+- The XMOS sits on the shared I2C bus (IO8/IO9). It must not use 0x76 (BME280).
+
+If the XMOS firmware ends up with different rates or channel use, change `sample_rate`, `channel` and the `channels:` index in `micro_wake_word` and `voice_assistant` to match.
+
+## Open points to check on real hardware
+
+- **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N8R8** (8 MB flash, 8 MB octal PSRAM). The repository only says "ESP32-S3-WROOM-1". Order a variant with PSRAM: wake word plus media player need it. A 16 MB module also works with this setting.
+- **Environmental sensor:** the video mentions a BME680 with air quality, but the schematic and this config use a **BME280** (no gas sensor). If the board gets a BME680, switch to the `bme68x_bsec2_i2c` platform.
+- **Wake word gain:** `wake_word_gain` is 4, like the Voice PE. Tune it once the XMOS output level is known.
+- **BME280 offset:** calibrate the temperature offset in the closed case.
+- **CC1101 receive settings:** `filter`, `idle` and `tolerance` on `rf_rx` are starting values for typical 433 MHz remotes.
