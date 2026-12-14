@@ -40,8 +40,8 @@
             <Port Location="XS1_PORT_4F"  Name="PORT_I2C2_SDA"/>
 
             <!-- I2S bus 2: processed microphones -> ESP32-S3, XU316 is master.
-                 MCLK2 X0D36 pin 43 MUST be wired to X1D11 pin 14 (app PLL out),
-                 see firmware/xmos/README.md "Required board change".
+                 MCLK2 X0D36 pin 43 gets the app PLL clock from X1D11 pin 14
+                 through a 0 ohm link (like R146 on the Voice PE).
                  I2S2_BCLK X0D35 pin 41 -> ESP IO13
                  I2S2_LRCLK X0D39 pin 47 -> ESP IO14
                  I2S2_DATA X0D11 pin 7  -> ESP IO15 -->

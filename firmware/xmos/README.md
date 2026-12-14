@@ -2,7 +2,7 @@
 
 Firmware for the XMOS XU316 audio front end (U802) on the HORUS board.
 
-> **Status: not built or tested yet.** The sources are ready, and the build script's fetch and patch steps have been tested. The firmware itself has not been compiled here, because that needs the XMOS XTC tools. The GitHub Actions workflow [`xmos-firmware.yml`](../../.github/workflows/xmos-firmware.yml) compiles it on every push. **Audio bus 2 needs the board change below.**
+> **Status: not built or tested yet.** The sources are ready, and the build script's fetch and patch steps have been tested. The firmware itself has not been compiled here, because that needs the XMOS XTC tools. The GitHub Actions workflow [`xmos-firmware.yml`](../../.github/workflows/xmos-firmware.yml) compiles it on every push.
 
 ## What it is
 
@@ -38,15 +38,12 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 1. **DAC passthrough.** On the Voice PE the ESP feeds the codec directly. On HORUS the PCM5102A only gets data from the XU316. The patch copies every playback frame received on X1D00 to X1D34 (one frame, 21 µs, of delay).
 2. **USB off.** The XU316 USB pins are not connected on HORUS (and X1D09, the Voice PE's VBUS sense, is tied to GND), so USB DFU is disabled. Updates go over I2C instead.
 
-## Required board change
+## Audio master clock
 
-**Connect U802 pin 14 (X1D11) to U802 pin 43 (X0D36).**
+I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. Like the Voice PE (R146), HORUS connects **U802 pin 14 (X1D11) to pin 43 (X0D36)** through a 0 Ω resistor, and the firmware uses X0D36 as `PORT_MCLK2_IN_OUT` on tile 0.
 
-I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. The Voice PE connects X1D11 to X0D36 (tile 0, `PORT_MCLK2_IN_OUT`) through a 0 Ω resistor (R146). On the current HORUS layout both pins are unconnected, so **bus 2 would get no clock and the ESP would get no microphone audio**.
+**Do not leave this resistor off.** Without it bus 2 gets no clock and the ESP gets no microphone audio. Playback still works, because bus 1 runs on tile 1. The resistor is there so the link can be opened while debugging and the clock can be probed on its pads.
 
-There is no clean firmware workaround: tile 0 has no other clock source that divides down to exactly 16 kHz × 64. A slightly wrong rate would drift against the mics and click every few seconds.
-
-Suggested fix before ordering the PCBs: a trace from pin 14 to pin 43, ideally through a 0 Ω resistor like the Voice PE, so it can be opened for debugging. Pin 14 is on the X1D side of the QFN and pin 43 is on the opposite side, so it has to run on an inner or bottom layer. Keep it short and away from the mic lines, it carries 24.576 MHz.
 
 ## Building
 

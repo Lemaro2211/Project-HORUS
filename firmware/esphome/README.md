@@ -2,7 +2,7 @@
 
 ESPHome configuration for the ESP32-S3 (U201) on the HORUS board.
 
-> **Status: untested on hardware.** [`horus.yaml`](horus.yaml) passes full validation and code generation with ESPHome 2026.11.3, and every pin and polarity was checked against the KiCad netlist. It needs the XMOS firmware from [`../xmos/`](../xmos/) on the XU316, and audio bus 2 needs the [board change described there](../xmos/README.md#required-board-change).
+> **Status: untested on hardware.** [`horus.yaml`](horus.yaml) passes full validation and code generation with ESPHome 2026.11.3, and every pin and polarity was checked against the KiCad netlist. It needs the XMOS firmware from [`../xmos/`](../xmos/) on the XU316.
 
 ## Files
 

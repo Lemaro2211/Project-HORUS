@@ -6,8 +6,7 @@ Firmware for the HORUS voice satellite. It has two parts:
 - **XMOS XU316:** the audio front end. It cleans up the voice from the two microphones (beamforming, echo cancellation, noise suppression) and passes it to the ESP32-S3.
 
 > **Status:** both parts exist but are untested on hardware. The ESPHome configuration [`esphome/horus.yaml`](esphome/horus.yaml) covers all features below and validates with ESPHome 2026.11. The XMOS firmware in [`xmos/`](xmos/) is built on the Home Assistant Voice PE firmware and is compiled by GitHub Actions.
->
-> **Board change needed for audio:** connect U802 pin 14 (X1D11) to pin 43 (X0D36), see [`xmos/README.md`](xmos/README.md#required-board-change). Without it the ESP gets no microphone audio.
+
 
 ## Folders
 
@@ -50,7 +49,7 @@ All pins taken from the KiCad schematic in [`../hardware/kicad/`](../hardware/ki
 | `I2S2_DATA` | IO15 | XMOS | I2S bus 2, data |
 | `XU316_RST` | IO12 | XMOS reset | Drives Q801. IO12 high = XMOS held in reset |
 
-The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the XMOS, not from the ESP. Audio output therefore goes through the XMOS. Bus 1 carries playback (ESP → XMOS, forwarded to the PCM5102A) and bus 2 the processed microphones (XMOS → ESP), with the XMOS as clock master on both. See [`esphome/README.md`](esphome/README.md#i2s-contract-with-the-xmos-firmware). The XMOS also needs X1D11 (app PLL clock out) connected to X0D36, see the board change above.
+The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the XMOS, not from the ESP. Audio output therefore goes through the XMOS. Bus 1 carries playback (ESP → XMOS, forwarded to the PCM5102A) and bus 2 the processed microphones (XMOS → ESP), with the XMOS as clock master on both. See [`esphome/README.md`](esphome/README.md#i2s-contract-with-the-xmos-firmware). A 0 Ω link between U802 pin 14 (X1D11, app PLL clock out) and pin 43 (X0D36) brings the audio master clock to tile 0, which runs bus 2. See [`xmos/README.md`](xmos/README.md#audio-master-clock).
 
 ### Mute
 
