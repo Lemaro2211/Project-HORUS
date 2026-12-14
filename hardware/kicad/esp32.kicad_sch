@@ -4641,7 +4641,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "ESP32-S3-WROOM-1"
+		(property "Value" "ESP32-S3-WROOM-1-N16R8"
 			(at 153.2733 46.99 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4685,7 +4685,18 @@
 				)
 			)
 		)
-		(property "LCSC Part" ""
+		(property "LCSC Part" "C2913202"
+			(at 151.13 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ESP32-S3-WROOM-1-N16R8"
 			(at 151.13 74.93 0)
 			(hide yes)
 			(show_name no)
