@@ -1,0 +1,67 @@
+# Compiles the ESPHome configuration (including the HORUS components in
+# firmware/esphome/components) so build errors show up on every push.
+# Uses a throw-away secrets.yaml; the binaries are not meant for flashing.
+name: ESPHome firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/esphome/**"
+      - ".github/workflows/esphome-firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/esphome/**"
+      - ".github/workflows/esphome-firmware.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Version the configuration was validated with. Raise together with
+  # min_version in horus.yaml.
+  ESPHOME_VERSION: "2026.11.3"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ env.ESPHOME_VERSION }}
+
+      - name: Install ESPHome
+        run: pip install "esphome==${ESPHOME_VERSION}"
+
+      - name: Create test secrets
+        working-directory: firmware/esphome
+        run: |
+          cat > secrets.yaml <<EOF
+          wifi_ssid: "ci"
+          wifi_password: "ci-password"
+          fallback_ap_password: "ci-password"
+          api_encryption_key: "$(openssl rand -base64 32)"
+          EOF
+
+      - name: Validate
+        working-directory: firmware/esphome
+        run: esphome config horus.yaml > /dev/null
+
+      - name: Compile
+        working-directory: firmware/esphome
+        run: esphome compile horus.yaml
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horus-esphome-firmware
+          path: firmware/esphome/.esphome/build/horus/**/firmware*.bin
+          if-no-files-found: warn

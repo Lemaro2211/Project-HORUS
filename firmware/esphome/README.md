@@ -10,6 +10,8 @@ ESPHome configuration for the ESP32-S3 (U201) on the HORUS board.
 |---|---|
 | [`horus.yaml`](horus.yaml) | Main configuration |
 | [`secrets.yaml.example`](secrets.yaml.example) | Template for `secrets.yaml` (Wi-Fi, API key). `secrets.yaml` is ignored by git. |
+| [`components/horus_audio_tap/`](components/horus_audio_tap/) | Pass-through speaker that measures the music (level and 8 frequency bands) for the music reactive LED effects |
+| [`components/horus_wled/`](components/horus_wled/) | WLED UDP realtime receiver and `wled_udp` light effect for ESP-IDF |
 
 ## Getting started
 
@@ -18,7 +20,9 @@ ESPHome configuration for the ESP32-S3 (U201) on the HORUS board.
 3. Flash over J201 the first time (see [`../README.md`](../README.md#flashing-the-esp32-s3)): `esphome run horus.yaml`.
 4. Home Assistant discovers the device. Enter the same API key when you add it.
 
-Requires ESPHome 2026.11 or newer (`min_version` in the YAML). The `voice_kit` component is pulled from the [Home Assistant Voice PE repository](https://github.com/esphome/home-assistant-voice-pe) at build time.
+Requires ESPHome 2026.11 or newer (`min_version` in the YAML). The `voice_kit` component is pulled from the [Home Assistant Voice PE repository](https://github.com/esphome/home-assistant-voice-pe) at build time. The two HORUS components in [`components/`](components/) are loaded from this folder.
+
+The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esphome-firmware.yml) compiles the configuration on every push that touches this folder.
 
 ## What is implemented
 
@@ -26,17 +30,53 @@ Requires ESPHome 2026.11 or newer (`min_version` in the YAML). The `voice_kit` c
 |---|---|
 | Wake word | `micro_wake_word` with `okay_nabu`, `hey_jarvis`, `hey_mycroft` and VAD. Each model gets an on/off switch in Home Assistant. Runs only while Home Assistant is connected and the mics are not muted. Saying the wake word while the assistant is answering cancels the answer. |
 | Voice assistant | `voice_assistant` on mic slot 0, replies through the media player, so music is ducked by 20 dB while it talks. |
+| Timers | Voice timers ("set a timer for 5 minutes"). When one finishes, HORUS plays the Voice PE timer sound every few seconds and flashes the ring orange until the knob is pressed (at most 15 minutes). |
 | Microphones | `i2s_audio` microphone, I2S bus 2, secondary mode, 16 kHz, 32 bit, stereo |
 | Audio output | `i2s_audio` speaker on I2S bus 1 → `mixer` → two `resampler`s → `speaker` media player with separate announcement and media pipelines |
 | Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
-| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: play/pause (or stop the assistant while it talks). Hold 1 s: talk to the assistant without the wake word. |
+| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect. Hold 1 s: talk to the assistant without the wake word. |
 | Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
 | Climate | BME280 at 0x76: temperature, humidity, pressure |
-| LEDs | Status display: red = muted, amber pulse = no Home Assistant connection, blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error. Also controllable as a normal light. |
+| LEDs | Status display plus idle effects, see [LED ring](#led-ring). Also controllable as a normal light. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
 | 433 MHz | CC1101 in ASK/OOK mode at 433.92 MHz, GDO0 = TX data, GDO2 = RX data. Received codes go to the log (raw), send with `esphome.horus_send_rf_raw`. |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
 | Diagnostics | Wi-Fi signal, restart button |
+
+## LED ring
+
+The ring shows one thing at a time. Higher entries interrupt lower ones, and when they end the ring returns to the effect underneath:
+
+| Priority | Shows | Look |
+|---|---|---|
+| 1 | Microphones muted | Solid red |
+| 2 | Timer ringing | Orange flash |
+| 3 | No Home Assistant connection | Amber pulse |
+| 4 | Voice assistant | Blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error |
+| 5 | Volume changed | Volume bar for 3 s |
+| 6 | Idle effect | Chosen with **LED effect**, also while music plays |
+
+Idle effects, selected with the **LED effect** select in Home Assistant or by double clicking the knob. The choice survives a reboot. **LED effect brightness** sets their brightness.
+
+| Effect | What it does |
+|---|---|
+| Off | Ring stays dark |
+| Color fade | Whole ring slowly cycles through all colours (about 30 s) |
+| Breathing | Warm glow that slowly fades in and out (5 s) |
+| Rotating gradient | Rainbow that slowly turns around the ring (about 15 s per turn) |
+| Level meter | Music level around the ring, green / yellow / red |
+| Spectrum | 8 frequency bands, bass at LED 0, mirrored on both halves |
+| WLED | Pixels received from WLED or other software over UDP |
+
+The music effects only react to music from the media player, not to announcements or the microphones. `horus_audio_tap` measures the music before the volume is applied, so the effects look the same at any volume. Without music they stay dark.
+
+### WLED
+
+ESPHome's own `wled` effect only works with the Arduino framework, and HORUS needs ESP-IDF for the wake word. `horus_wled` receives the WLED UDP realtime protocol on port **21324** instead:
+
+- Supported: WARLS, DRGB, DRGBW and DNRGB packets, including the timeout byte (the ring goes dark when the sender stops).
+- Not supported yet: WLED sync / notifier packets (protocol 0, colour and effect sync) and DDP. A WLED device sends its pixels to other devices with DDP (a "virtual" LED output), so mirroring a WLED device directly needs DDP support. Software that speaks the WLED UDP protocol (for example LedFx with a WLED/UDP device set to DRGB or DNRGB) works.
+- Setup: select the **WLED** effect, then point the sender at HORUS's IP address, port 21324, 16 LEDs.
 
 ## Hardware details used by the config
 
