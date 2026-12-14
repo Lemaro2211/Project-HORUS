@@ -1,0 +1,27 @@
+From 753ce9c371afc4b1e80e1dc1fcc79fa8988d3a0a Mon Sep 17 00:00:00 2001
+From: Project HORUS <horus@invalid>
+Date: Mon, 14 Dec 2026 23:00:51 +0100
+Subject: [PATCH] Include platform.h in vanilla.cpp (XTC 15.3 compatibility)
+
+Backport of xmos/lib_mic_array commit 12152c6. XTC 15.3 no longer makes the
+board's port names (from the .xn file) visible without including platform.h.
+---
+ etc/vanilla/mic_array_vanilla.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/etc/vanilla/mic_array_vanilla.cpp b/etc/vanilla/mic_array_vanilla.cpp
+index 4f13955..bac7135 100644
+--- a/etc/vanilla/mic_array_vanilla.cpp
++++ b/etc/vanilla/mic_array_vanilla.cpp
+@@ -5,6 +5,8 @@
+ #include <xcore/channel_streaming.h>
+ #include <xcore/interrupt.h>
+ 
++#include <platform.h>
++
+ #include "mic_array_vanilla.h"
+ #include "mic_array/cpp/Prefab.hpp"
+ #include "mic_array.h"
+-- 
+2.43.0
+

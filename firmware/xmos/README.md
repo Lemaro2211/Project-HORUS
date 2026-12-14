@@ -37,7 +37,9 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 
 1. **DAC passthrough.** On the Voice PE the ESP feeds the codec directly. On HORUS the PCM5102A only gets data from the XU316. The patch copies every playback frame received on X1D00 to X1D34 (one frame, 21 µs, of delay).
 2. **USB off.** The XU316 USB pins are not connected on HORUS (and X1D09, the Voice PE's VBUS sense, is tied to GND), so USB DFU is disabled. Updates go over I2C instead.
-3. **XTC 15.3 support.** The pinned Voice PE code uses an internal toolchain macro that XTC 15.3 removed. [`patches/modules/rtos/`](patches/modules/rtos/) backports the XMOS fix (xmos/fwk_rtos commit 180633d4).
+3. **XTC 15.3 support.** The pinned Voice PE code was written for XTC 15.2. Two small XMOS fixes are backported as submodule patches:
+   - [`patches/modules/rtos/`](patches/modules/rtos/): no longer uses an internal toolchain macro that 15.3 removed (xmos/fwk_rtos commit 180633d4).
+   - [`patches/modules/io/modules/mic_array/`](patches/modules/io/modules/mic_array/): includes `platform.h`, which 15.3 no longer adds implicitly (xmos/lib_mic_array commit 12152c6).
 
 ## Audio master clock
 
