@@ -34,7 +34,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Microphones | `i2s_audio` microphone, I2S bus 2, secondary mode, 16 kHz, 32 bit, stereo |
 | Audio output | `i2s_audio` speaker on I2S bus 1 → `mixer` → two `resampler`s → `speaker` media player with separate announcement and media pipelines |
 | Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
-| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect. Hold 1 s: talk to the assistant without the wake word. |
+| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
 | Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
 | Climate | BME280 at 0x76: temperature, humidity, pressure |
 | LEDs | Status display plus idle effects, see [LED ring](#led-ring). Also controllable as a normal light. |
@@ -53,8 +53,11 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 | 2 | Timer ringing | Orange flash |
 | 3 | No Home Assistant connection | Amber pulse |
 | 4 | Voice assistant | Blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error |
-| 5 | Volume changed | Volume bar for 3 s |
-| 6 | Idle effect | Chosen with **LED effect**, also while music plays |
+| 5 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
+| 6 | Volume changed | Volume bar for 3 s, in the **Volume color** |
+| 7 | Idle effect | Chosen with **LED effect**, also while music plays |
+
+Priorities 1–4 also end colour picking mode; the colour picked so far is kept.
 
 Idle effects, selected with the **LED effect** select in Home Assistant or by double clicking the knob. The choice survives a reboot. **LED effect brightness** sets their brightness.
 
@@ -69,6 +72,18 @@ Idle effects, selected with the **LED effect** select in Home Assistant or by do
 | WLED | Pixels received from WLED or other software over UDP |
 
 The music effects only react to music from the media player, not to announcements or the microphones. `horus_audio_tap` measures the music before the volume is applied, so the effects look the same at any volume. Without music they stay dark.
+
+### Volume bar colour
+
+The volume bar uses the hue in **Volume color** (0–255 around the colour wheel, 20 = orange). It survives a reboot and can be set in Home Assistant or on the device:
+
+1. Turn the knob, so the volume bar shows.
+2. While it is visible, double click. The ring shows the colour wheel, dimmed, with one LED at full brightness at the chosen colour.
+3. Turn the knob to move through the colours (32 steps for the full circle). The volume does not change in this mode.
+4. Press once to keep the colour. The volume bar shows briefly in it.
+5. Hold for 1 s to cancel and go back to the previous colour.
+
+After 5 s without turning or pressing, the mode ends and keeps the colour. In this mode a press only confirms the colour: it doesn't stop a timer or pause the music.
 
 ### WLED
 

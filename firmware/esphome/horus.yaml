@@ -162,6 +162,18 @@ globals:
     type: bool
     restore_value: false
     initial_value: "false"
+  # Colour picking mode for the volume bar (double click while the volume
+  # bar is visible). Turning the knob changes "Volume color" instead of the
+  # volume.
+  - id: picking_color
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  # Colour before picking started, restored by a long press
+  - id: color_before_pick
+    type: int
+    restore_value: false
+    initial_value: "20"
   # Home Assistant connected, updated by update_leds
   - id: ha_connected
     type: bool
@@ -395,6 +407,57 @@ script:
       - lambda: "id(showing_volume) = false;"
       - script.execute: update_leds
 
+  # ---- colour picking mode for the volume bar
+  - id: start_color_pick
+    mode: single
+    then:
+      - script.stop: show_volume
+      - lambda: |-
+          id(showing_volume) = false;
+          id(color_before_pick) = (int) id(volume_color).state;
+          id(picking_color) = true;
+      - script.execute: update_leds
+      - script.execute: color_pick_timeout
+
+  # Ends the mode after 5 s without turning or pressing, keeps the colour.
+  # Restarted on every turn of the knob.
+  - id: color_pick_timeout
+    mode: restart
+    then:
+      - delay: 5s
+      - lambda: "id(picking_color) = false;"
+      - script.execute: update_leds
+
+  # Single click: keep the colour and show the volume bar in it
+  - id: confirm_color_pick
+    mode: single
+    then:
+      - script.stop: color_pick_timeout
+      - lambda: "id(picking_color) = false;"
+      - script.execute: show_volume
+
+  # Long press: restore the colour from before and leave the mode
+  - id: cancel_color_pick
+    mode: single
+    then:
+      - script.stop: color_pick_timeout
+      - number.set:
+          id: volume_color
+          value: !lambda "return id(color_before_pick);"
+      - lambda: "id(picking_color) = false;"
+      - script.execute: update_leds
+
+  # Move the picked hue by one step (+/- 8 of 256, 32 steps for the circle)
+  - id: step_color
+    mode: queued
+    parameters:
+      steps: int
+    then:
+      - number.set:
+          id: volume_color
+          value: !lambda "return (((int) id(volume_color).state + steps * 8) % 256 + 256) % 256;"
+      - script.execute: color_pick_timeout
+
   # Repeat the timer sound until the knob is pressed (or for 15 minutes)
   - id: ring_timer
     mode: single
@@ -443,8 +506,10 @@ script:
   #   2. timer ringing          orange flash
   #   3. no Home Assistant      amber pulse
   #   4. voice assistant        listening / thinking / replying / error
-  #   5. volume just changed    volume bar for 3 s
-  #   6. idle effect            chosen with "LED effect" (also during music)
+  #   5. picking volume colour  rainbow with a marker at the chosen hue
+  #   6. volume just changed    volume bar for 3 s
+  #   7. idle effect            chosen with "LED effect" (also during music)
+  # Anything in 1-4 ends colour picking mode (the colour is kept).
   - id: update_leds
     mode: restart
     then:
@@ -455,6 +520,11 @@ script:
           then:
             - lambda: "id(ha_connected) = true;"
       - lambda: |-
+          if (id(picking_color) &&
+              (id(mic_muted).state || id(timer_ringing) || !id(ha_connected) || id(va_phase) != 0)) {
+            id(picking_color) = false;
+            id(color_pick_timeout).stop();
+          }
           auto call = id(leds).turn_on();
           if (id(mic_muted).state) {
             call.set_effect("None");
@@ -486,6 +556,9 @@ script:
                 call.set_effect("Error");
                 break;
             }
+          } else if (id(picking_color)) {
+            call.set_effect("Color picker");
+            call.set_brightness(0.6f);
           } else if (id(showing_volume)) {
             call.set_effect("Volume");
             call.set_brightness(0.6f);
@@ -545,16 +618,28 @@ binary_sensor:
     filters:
       - delayed_on_off: 20ms
     on_multi_click:
-      # Double click: next LED effect
+      # Double click: while the volume bar is visible, pick its colour.
+      # Otherwise next LED effect. Ignored in colour picking mode.
       - timing:
           - ON for at most 600ms
           - OFF for at most 300ms
           - ON for at most 600ms
           - OFF for at least 50ms
         then:
-          - select.next:
-              id: led_effect
-              cycle: true
+          - if:
+              condition:
+                lambda: "return id(picking_color);"
+              then: []
+              else:
+                - if:
+                    condition:
+                      lambda: "return id(showing_volume);"
+                    then:
+                      - script.execute: start_color_pick
+                    else:
+                      - select.next:
+                          id: led_effect
+                          cycle: true
       # Press: stop a ringing timer, stop the assistant while it talks,
       # otherwise play / pause music. Waits 300 ms to rule out a double click.
       - timing:
@@ -563,45 +648,59 @@ binary_sensor:
         then:
           - if:
               condition:
-                lambda: "return id(timer_ringing);"
+                lambda: "return id(picking_color);"
               then:
-                - script.execute: stop_timer
+                # Colour picking mode: only confirm the colour
+                - script.execute: confirm_color_pick
               else:
                 - if:
                     condition:
-                      or:
-                        - voice_assistant.is_running:
-                        - media_player.is_announcing:
+                      lambda: "return id(timer_ringing);"
                     then:
-                      - voice_assistant.stop:
-                      - media_player.stop:
-                          id: horus_player
-                          announcement: true
+                      - script.execute: stop_timer
                     else:
-                      - media_player.toggle: horus_player
-      # Hold for 1 s: talk to the assistant without the wake word
+                      - if:
+                          condition:
+                            or:
+                              - voice_assistant.is_running:
+                              - media_player.is_announcing:
+                          then:
+                            - voice_assistant.stop:
+                            - media_player.stop:
+                                id: horus_player
+                                announcement: true
+                          else:
+                            - media_player.toggle: horus_player
+      # Hold for 1 s: talk to the assistant without the wake word.
+      # In colour picking mode: cancel and restore the previous colour.
       - timing:
           - ON for at least 1s
         then:
           - if:
               condition:
-                voice_assistant.is_running:
+                lambda: "return id(picking_color);"
               then:
-                - voice_assistant.stop:
+                - script.execute: cancel_color_pick
               else:
                 - if:
                     condition:
-                      media_player.is_announcing:
+                      voice_assistant.is_running:
                     then:
-                      - media_player.stop:
-                          id: horus_player
-                          announcement: true
+                      - voice_assistant.stop:
                     else:
                       - if:
                           condition:
-                            binary_sensor.is_off: mic_muted
+                            media_player.is_announcing:
                           then:
-                            - voice_assistant.start:
+                            - media_player.stop:
+                                id: horus_player
+                                announcement: true
+                          else:
+                            - if:
+                                condition:
+                                  binary_sensor.is_off: mic_muted
+                                then:
+                                  - voice_assistant.start:
 
   # ---- LD2450 presence (radar is optional, mounted on the HORUS adapter)
   - platform: ld2450
@@ -631,10 +730,27 @@ sensor:
     # 1 step per full quadrature cycle. EC11 with 30 detents / 15 pulses
     # needs 2 here, if one detent only moves the volume every other click.
     resolution: 1
+    # In colour picking mode turning changes the volume bar colour instead
     on_clockwise:
-      - media_player.volume_up: horus_player
+      - if:
+          condition:
+            lambda: "return id(picking_color);"
+          then:
+            - script.execute:
+                id: step_color
+                steps: 1
+          else:
+            - media_player.volume_up: horus_player
     on_anticlockwise:
-      - media_player.volume_down: horus_player
+      - if:
+          condition:
+            lambda: "return id(picking_color);"
+          then:
+            - script.execute:
+                id: step_color
+                steps: -1
+          else:
+            - media_player.volume_down: horus_player
 
   # BME280 (U501), SDO tied to GND -> address 0x76
   - platform: bme280_i2c
@@ -712,6 +828,22 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # Hue of the volume bar, 0-255 around the colour wheel (20 = orange).
+  # Set it here or on the device: turn the knob, then double click while the
+  # volume bar is visible.
+  - platform: template
+    id: volume_color
+    name: "Volume color"
+    icon: mdi:palette
+    entity_category: config
+    min_value: 0
+    max_value: 255
+    step: 1
+    mode: slider
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+
   # Brightness of the idle LED effects
   - platform: template
     id: led_effect_brightness
@@ -841,9 +973,24 @@ light:
           lambda: |-
             const float vol = id(horus_player).volume;
             const int lit = (int) roundf(vol * it.size());
+            const Color c = ESPHSVColor((uint8_t) id(volume_color).state, 255, 255).to_rgb();
             for (int i = 0; i < it.size(); i++) {
-              it[i] = (i < lit) ? Color(255, 140, 20) : Color::BLACK;
+              it[i] = (i < lit) ? c : Color::BLACK;
             }
+      # Colour picking mode: the whole colour wheel, dimmed, with the LED of
+      # the chosen hue at full brightness
+      - addressable_lambda:
+          name: "Color picker"
+          update_interval: 50ms
+          lambda: |-
+            const int n = it.size();
+            const uint8_t hue = (uint8_t) id(volume_color).state;
+            const int marker = ((hue * n + 128) / 256) % n;
+            for (int i = 0; i < n; i++) {
+              const uint8_t led_hue = (uint8_t) (i * 256 / n);
+              it[i] = ESPHSVColor(led_hue, 255, 50).to_rgb();
+            }
+            it[marker] = ESPHSVColor(hue, 255, 255).to_rgb();
       - pulse:
           name: "No connection"
           transition_length: 1500ms
