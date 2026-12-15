@@ -8522,6 +8522,16 @@
 				)
 			)
 		)
+		(property "Power" "3A"
+			(at 146.05 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "4c1607e6-d3ad-4f0d-8e23-1a9fcd4fbc1d")
 		)

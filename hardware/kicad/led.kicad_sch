@@ -2299,6 +2299,16 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "1.5A MAX\n"
+		(exclude_from_sim no)
+		(at 160.274 78.994 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "4b9263b3-3010-4907-9563-1f12aaf9c024")
+	)
 	(junction
 		(at 99.06 143.51)
 		(diameter 0)
