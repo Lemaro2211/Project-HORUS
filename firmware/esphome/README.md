@@ -113,7 +113,7 @@ If the XMOS firmware ends up with different rates or channel use, change `sample
 
 ## Open points to check on real hardware
 
-- **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N8R8** (8 MB flash, 8 MB octal PSRAM). The repository only says "ESP32-S3-WROOM-1". Order a variant with PSRAM: wake word plus media player need it. A 16 MB module also works with this setting.
+- **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N16R8** (16 MB flash, 8 MB octal PSRAM). The PSRAM is required for wake word plus media player.
 - **Environmental sensor:** the video mentions a BME680 with air quality, but the schematic and this config use a **BME280** (no gas sensor). If the board gets a BME680, switch to the `bme68x_bsec2_i2c` platform.
 - **Wake word gain:** `wake_word_gain` is 4, like the Voice PE. Tune it once the XMOS output level is known.
 - **BME280 offset:** calibrate the temperature offset in the closed case.

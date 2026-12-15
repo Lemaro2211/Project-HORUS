@@ -37,7 +37,7 @@ esphome:
 
 esp32:
   variant: esp32s3
-  flash_size: 8MB      # ESP32-S3-WROOM-1 N8R8 (8 MB flash, 8 MB octal PSRAM)
+  flash_size: 16MB     # ESP32-S3-WROOM-1 N16R8 (16 MB flash, 8 MB octal PSRAM).
   cpu_frequency: 240MHz
   framework:
     type: esp-idf
