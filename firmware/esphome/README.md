@@ -91,7 +91,9 @@ After 5 s without turning or pressing, the mode ends and keeps the colour. In th
 
 Home Assistant can show a notification on the ring, for example for the doorbell or a finished washing machine. It is shown above the volume bar, colour picking and the idle effect, so it is visible while music plays. When it ends, the ring goes back to what it showed before. A new notification replaces the one shown.
 
-Action `esphome.horus_notify_led`. ESPHome actions have no optional fields, so give all four:
+To give each type of notification (doorbell, washing machine, door ...) its own colour that you set in Home Assistant, use the package in [`../homeassistant/`](../homeassistant/): it adds colour sliders per type and a `script.horus_notify` that only needs the type.
+
+The device action behind it is `esphome.horus_notify_led`. ESPHome actions have no optional fields, so give all four:
 
 | Field | Values |
 |---|---|

@@ -14,6 +14,7 @@ Firmware for the HORUS voice satellite. It has two parts:
 |---|---|
 | [`esphome/`](esphome/) | ESPHome configuration for the ESP32-S3 |
 | [`xmos/`](xmos/) | Firmware for the XMOS XU316 (Voice PE firmware + HORUS board support) |
+| [`homeassistant/`](homeassistant/) | Home Assistant package: notification colours per type and the `horus_notify` script |
 | [`LICENSE`](LICENSE) | MIT license for everything in this folder except `xmos/` |
 
 ## Features

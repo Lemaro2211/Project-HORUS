@@ -1,0 +1,165 @@
+# PROJECT HORUS - notification colours per type, for Home Assistant
+#
+# Install as a package: put this file in <config>/packages/ and add to
+# configuration.yaml (once):
+#
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# Then restart Home Assistant. See firmware/homeassistant/README.md.
+#
+# Usage, e.g. in an automation:
+#
+#   - action: script.horus_notify
+#     data:
+#       type: doorbell
+#
+# The colour of each type is a slider ("HORUS colour doorbell" etc.), hue
+# 0-255 around the colour wheel: 0 red, 21 orange, 43 yellow, 85 green,
+# 128 cyan, 170 blue, 213 magenta.
+#
+# The device must be called "horus" in ESPHome (actions esphome.horus_...).
+# If yours has another name, replace "esphome.horus_" below.
+
+input_number:
+  horus_notify_hue_doorbell:
+    name: HORUS colour doorbell
+    icon: mdi:doorbell
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+  horus_notify_hue_washer:
+    name: HORUS colour washing machine
+    icon: mdi:washing-machine
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+  horus_notify_hue_door:
+    name: HORUS colour door open
+    icon: mdi:door-open
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+  horus_notify_hue_alarm:
+    name: HORUS colour alarm
+    icon: mdi:alarm-light
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+  horus_notify_hue_other:
+    name: HORUS colour other
+    icon: mdi:bell
+    min: 0
+    max: 255
+    step: 1
+    mode: slider
+
+script:
+  # Show a notification on the HORUS LED ring in the colour of its type.
+  # Unknown types use the colour of "other".
+  horus_notify:
+    alias: HORUS notification
+    description: >-
+      Show a notification on the HORUS LED ring in the colour set for its type.
+      A press on the HORUS knob clears it.
+    icon: mdi:led-strip-variant
+    mode: queued
+    fields:
+      type:
+        name: Type
+        description: >-
+          Notification type. Its colour is the "HORUS colour ..." slider of the
+          same name. Unknown types use "other".
+        required: true
+        example: doorbell
+        selector:
+          select:
+            options:
+              - doorbell
+              - washer
+              - door
+              - alarm
+              - other
+            custom_value: true
+      pattern:
+        name: Pattern
+        description: pulse, blink or solid (default pulse)
+        example: pulse
+        selector:
+          select:
+            options:
+              - pulse
+              - blink
+              - solid
+      duration:
+        name: Duration
+        description: Seconds. 0 = until the knob is pressed (at most 30 minutes). Default 0.
+        example: 0
+        selector:
+          number:
+            min: 0
+            max: 3600
+            unit_of_measurement: s
+      saturation:
+        name: Saturation
+        description: 0-255, 255 = full colour (default), 0 = white
+        example: 255
+        selector:
+          number:
+            min: 0
+            max: 255
+    variables:
+      type_id: "{{ (type | default('other') | string | lower).replace(' ', '_') }}"
+      hue_entity: >-
+        {% set e = 'input_number.horus_notify_hue_' ~ type_id %}
+        {{ e if has_value(e) else 'input_number.horus_notify_hue_other' }}
+    sequence:
+      - action: esphome.horus_notify_led
+        data:
+          hue: "{{ states(hue_entity) | int(0) }}"
+          saturation: "{{ saturation | default(255) | int(255) }}"
+          pattern: "{{ pattern | default('pulse') }}"
+          duration: "{{ duration | default(0) | int(0) }}"
+
+  horus_clear_notification:
+    alias: HORUS clear notification
+    description: End the notification shown on the HORUS LED ring.
+    icon: mdi:bell-off
+    sequence:
+      - action: esphome.horus_clear_notification
+
+  # Sets the colour sliders to suggested colours. Run it once after
+  # installing; the sliders keep their values after that.
+  horus_notify_default_colours:
+    alias: HORUS set default notification colours
+    icon: mdi:palette
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_hue_doorbell
+        data:
+          value: 43   # yellow
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_hue_washer
+        data:
+          value: 128  # cyan
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_hue_door
+        data:
+          value: 21   # orange
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_hue_alarm
+        data:
+          value: 0    # red
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_hue_other
+        data:
+          value: 170  # blue
