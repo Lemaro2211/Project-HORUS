@@ -5,13 +5,7 @@
 An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 and an XMOS XU316 audio front end. One board per room, fully native ESPHome. It listens for a wake word, senses the room, talks back through a proper DAC, and can speak infrared and 433 MHz radio to the devices around it.
 
 <p align="center">
-  <a href="https://lemaro2211.github.io/Project-HORUS/docs/video/">
-    <img src="docs/images/video-poster.jpg" alt="Project HORUS info video" width="800">
-  </a>
-  <br>
-  <b><a href="https://lemaro2211.github.io/Project-HORUS/docs/video/">▶ Watch the info video</a></b> · 5:34 min · with narration and subtitles
-  <br>
-  <sub>Download: <a href="docs/video/project-horus.mp4">MP4</a> · <a href="docs/video/index.html">interactive HTML version</a></sub>
+  <img src="docs/images/features/overview-board.jpg" alt="Project HORUS board, 3D render" width="760">
 </p>
 
 ## What it does
@@ -49,6 +43,110 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 - USB-C power (fixed 5 V)
 - 4-layer board, 100 x 75 mm, black solder mask, mounting holes in all four corners
 - Back-side silkscreen with the project logo and a pin map of all connectors
+
+## HORUS in pictures
+
+All pictures and GIFs on this page are renders of the real board and case files. The firmware part of the functions below is written but has not run on real hardware yet.
+
+### Hears: two microphones and the XMOS voice processor
+
+<img src="docs/images/features/microphones.jpg" alt="Two microphones 70 mm apart in the middle of the board" width="640">
+
+Two microphones sit in the middle of the board, 70 mm apart. The XMOS XU316 removes noise and the echo of the music before the ESP32-S3 gets the voice.
+
+### Mute button
+
+<img src="docs/images/features/mute.jpg" alt="Mute button, flip-flop and LED ring turning red" width="640">
+
+One press mutes the microphones, a second press turns them on again. A flip-flop does this in hardware and cuts the power of the microphones. After power-up HORUS is muted first, and the LED ring is red while it is muted.
+
+### Observes: radar and climate
+
+<img src="docs/images/features/radar-zones.gif" alt="Radar tracking people and zones" width="640">
+
+The HLK-LD2450 tracks up to three people and supports zones such as a sofa or a desk. The BME280 measures temperature, humidity and air pressure, so Home Assistant can heat exactly this room.
+
+### Rotary encoder and volume
+
+<img src="docs/images/features/volume-knob.gif" alt="Rotary encoder changing the volume, shown on the LED ring" width="640">
+
+Turning the knob sets the volume and the LED ring shows it in percent for three seconds. Pressing it starts or pauses the music. A double click switches the LED effect, and while the volume display is visible it picks the colour.
+
+### Understands: voice assistant
+
+<img src="docs/images/features/assist-pipeline.jpg" alt="Assist pipeline from microphones to answer" width="640">
+
+The ESP32-S3 detects the wake word itself. Speech recognition, intent and answer run through the Home Assistant Assist pipeline, completely local if you want.
+
+### Signals: infrared
+
+<img src="docs/images/features/infrared.gif" alt="HORUS learns an IR code and switches a TV" width="640">
+
+The TSOP75238 receiver learns the codes of your remote controls, and the VSMB10940 IR LED sends them again. Home Assistant can then switch a TV or an air conditioner without an extra device.
+
+### Signals: 433 MHz radio
+
+<img src="docs/images/features/radio-433.jpg" alt="433 MHz radio with CC1101" width="640">
+
+The CC1101 sends and receives on 433 MHz, for radio sockets, remote controls and weather sensors that have no Wi-Fi. It works half-duplex.
+
+### Music: line-out
+
+<img src="docs/images/features/audio-out.jpg" alt="PCM5102A line-out to a soundbar" width="640">
+
+The PCM5102A DAC plays music on the 3.5 mm jack, for example to a soundbar. Music Assistant can stream straight to it, and announcements lower the music.
+
+### Connectors and power
+
+<table>
+  <tr>
+    <td><img src="docs/images/features/connectors.jpg" alt="Latched JST-XH connectors" width="400"></td>
+    <td><img src="docs/images/features/power.jpg" alt="Power supply with regulators" width="400"></td>
+  </tr>
+  <tr>
+    <td>Radar, encoder, LED ring and mute button use latched JST-XH connectors. There is also a UART header and a 2x3 expansion header.</td>
+    <td>USB-C with a fixed 5 V (CH224A) and ESD protection. Regulators make 3.3 V, 1.8 V and 0.9 V. The LED connector delivers up to 1.5 A.</td>
+  </tr>
+</table>
+
+### Board
+
+<table>
+  <tr>
+    <td><img src="docs/images/features/back-side.jpg" alt="Board, back side with pin map" width="400"></td>
+    <td><img src="docs/images/features/esp32.jpg" alt="ESP32-S3-WROOM-1-N16R8 module" width="400"></td>
+  </tr>
+  <tr>
+    <td>4 layers, 100 x 75 mm. The back-side silkscreen shows the pin map of all connectors.</td>
+    <td>ESP32-S3-WROOM-1-N16R8 with 16 MB flash and 8 MB PSRAM.</td>
+  </tr>
+</table>
+
+## LED ring effects
+
+The ring has 16 ARGB LEDs. A double click on the knob switches the idle effect, and the choice survives a reboot. The effects can also be set from Home Assistant (`LED effect`, brightness and night mode are entities). The GIFs show the effects as they look on the ring.
+
+### Idle effects
+
+| Effect | What it does | Preview |
+|---|---|---|
+| Solid | One colour. Hue and saturation are set from Home Assistant. | <img src="docs/images/led/solid.gif" width="140" alt="Solid"> |
+| Color fade | The whole ring runs slowly through all colours, about 30 s per cycle. | <img src="docs/images/led/color-fade.gif" width="140" alt="Color fade"> |
+| Breathing | A warm glow that gets brighter and dimmer, 5 s per breath. | <img src="docs/images/led/breathing.gif" width="140" alt="Breathing"> |
+| Rotating gradient | A rainbow that turns around the ring, about 15 s per turn. | <img src="docs/images/led/rotating-gradient.gif" width="140" alt="Rotating gradient"> |
+| Level meter | Music reactive. The volume of the music fills the ring in green, yellow and red. | <img src="docs/images/led/level-meter.gif" width="140" alt="Level meter"> |
+| Spectrum | Music reactive. Eight frequency bands, bass in red to treble in blue, mirrored on both halves. | <img src="docs/images/led/spectrum.gif" width="140" alt="Spectrum"> |
+| WLED | Another program (WLED or compatible software) sends the pixels over UDP, port 21324. | <img src="docs/images/led/wled.gif" width="140" alt="WLED"> |
+
+### Status display
+
+| State | What it looks like | Preview |
+|---|---|---|
+| Listening | Calm pulse, 1 s per pulse. | <img src="docs/images/led/listening.gif" width="140" alt="Listening"> |
+| Thinking | A small light runs back and forth. | <img src="docs/images/led/thinking.gif" width="140" alt="Thinking"> |
+| Replying | Faster pulse, 0.5 s per pulse. | <img src="docs/images/led/replying.gif" width="140" alt="Replying"> |
+
+There are also states for errors (blinking), timers, notifications, the volume bar, colour picking and a lost connection. The ESPHome code for all of them is in [`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml). The ring is limited to 1.5 A in the firmware, so the connector is never overloaded.
 
 ## Hardware overview
 
@@ -108,7 +206,45 @@ The LED ring shows what the assistant is doing (listening, thinking, replying, e
 
 ## Case
 
-The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It is 3D-printable and has an opening for the rotary encoder, the mute button and the antenna. An optional radar adapter holds the HLK-LD2450 behind the front wall. A knob for the encoder is included.
+<p align="center">
+  <img src="docs/images/case/case-closed.jpg" alt="Closed case" width="420">
+  <img src="docs/images/case/case-exploded.jpg" alt="Case exploded: top, bottom plate and TPU foot" width="420">
+</p>
+
+The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It is 3D-printable and has an opening for the rotary encoder, the mute button and the antenna. It has three parts: the top part, the bottom plate and a foot made of TPU. The board sits on four standoffs that screw into M3 threaded inserts.
+
+<p align="center">
+  <img src="docs/images/case/case-explode.gif" alt="Case coming apart" width="640">
+</p>
+
+### Cross-section
+
+<img src="docs/images/case/case-section.jpg" alt="Cross-section of the case" width="640">
+
+Above the tallest part, the electrolytic capacitor C601, there are about 5 mm of air to the ceiling of the case.
+
+### Board inside the case
+
+<img src="docs/images/case/case-board-xray.jpg" alt="Board inside the case, transparent view" width="640">
+
+The rotary encoder and the Cherry switch for muting sit in the case and are connected to the board by cable.
+
+### Radar adapter and knob (optional)
+
+<table>
+  <tr>
+    <td><img src="docs/images/case/case-radar-adapter.jpg" alt="Optional radar adapter between top part and bottom plate" width="400"></td>
+    <td><img src="docs/images/case/case-knob.jpg" alt="Knob on the rotary encoder" width="400"></td>
+  </tr>
+  <tr>
+    <td>The optional adapter (teal) holds the HLK-LD2450 at the right distance from the wall. With it the bottom plate and the foot sit 20 mm further away from the top part. It needs four more M3 screws.</td>
+    <td>A knob for the rotary encoder is included.</td>
+  </tr>
+</table>
+
+<img src="docs/images/case/case-section-radar-adapter.jpg" alt="Cross-section of the case with the radar adapter between the top part and the bottom plate" width="640">
+
+Cross-section with the radar adapter (teal) between the top part and the bottom plate. The radar module itself is not shown in this render.
 
 - Case description, parts list, screw counts and print settings: [`hardware/case/README.md`](hardware/case/README.md)
 - Source file: [`hardware/case/HORUS_CASE.sc`](hardware/case/HORUS_CASE.sc)
@@ -136,7 +272,7 @@ The QSPI flash (U801) of the XMOS is empty on a new board. The first flash goes 
 | `hardware/gerber/` | Fabrication files (added when the board is final) | CC BY-NC-SA 4.0 |
 | `hardware/bom/` | Bill of materials (`ha-voice-satellite.csv`) | CC BY-NC-SA 4.0 |
 | `hardware/case/` | 3D-printable case | CC BY 4.0 |
-| `docs/` | Documentation, images and info video | CC BY-NC-SA 4.0 |
+| `docs/` | Documentation, images, GIFs and the board STEP model | CC BY-NC-SA 4.0 |
 | `firmware/esphome/` | ESPHome configuration | MIT |
 | `firmware/xmos/` | XMOS XU316 firmware (Voice PE based) | XMOS Public Licence |
 
