@@ -49,14 +49,28 @@ Use 3MF if your slicer supports it (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura)
 | Part | Notes |
 |---|---|
 | HORUS PCB | Current revision, 100 x 75 mm |
-| 4x M3 heat-set inserts | Melted into the case with a soldering iron. The holes in the case are **4.6 mm**. The standoffs screw into them. |
+| 4x M3 heat-set inserts, **5.7 mm long** (CNC Kitchen standard) | Melted into the case with a soldering iron. The holes in the case are **4.6 mm**. The standoffs screw into them. |
 | 4x M3x15 standoffs | Hex 5.5 mm, male/female with a 6 mm stud. They go in the four 3.2 mm corner holes. |
+| 4x M3 screws | Close the case. See [Hardware](#hardware) for the count with the radar adapter. |
 | HLK-LD2450 radar module (optional) | Hi-Link mmWave presence sensor. Needs the radar adapter, see the radar section below. |
-| 2x M2 heat-set inserts, **3 mm long** (optional) | For fixing the radar. Melted into the radar adapter. |
-| 2x M2 screws (optional) | For the radar. Length still open, see the radar section. |
+| 4x additional M3 screws (only with the radar adapter) | The radar adapter needs four more M3 screws, so 8 in total. |
+| 2x M2 heat-set inserts, **3 mm long** (optional) | For fixing the radar. Melted into the radar adapter. The holes are **3.2 mm** (CNC Kitchen M2x3). |
+| 2x M2x5 screws (optional) | For the radar. They go through the radar board into the two M2 inserts. |
 | Rotary encoder | EC11-style with push switch, see the encoder section below |
 | Cherry MX style switch | Mic-mute button, fits a 14 x 14 mm cut-out |
 | 433 MHz antenna | Connects to the U.FL connector J401 |
+
+## Hardware
+
+How many standoffs and screws you need depends on whether you build in the radar adapter.
+
+| | Without radar adapter | With radar adapter |
+|---|---|---|
+| M3x15 standoffs | 4 | 4 |
+| M3 screws | 4 | 8 |
+| M2x5 screws | 0 | 2 |
+
+With the radar adapter you need **four more M3 screws** than without it, so 8 M3 screws in total, plus the two M2x5 screws for the radar.
 
 ## Rotary encoder: shorten the legs
 
@@ -76,14 +90,14 @@ The shaft is used at about 12 mm above the bushing, so the knob and the case wal
 
 The radar is optional. The case only takes the radar together with the **radar adapter** (the radar spacer). Without the adapter the radar cannot be built into this case, and the case works fine without a radar.
 
-The radar is fixed with **two M2 screws** into **two M2 heat-set inserts that are 3 mm long**. The inserts are melted into the radar adapter the same way as the M3 inserts (straight and flush, iron not too hot). The screw length is **not decided yet**. It depends on the final adapter and the thickness of the radar board, so note it here once it is fixed.
+The radar is fixed with **two M2x5 screws** into **two M2 heat-set inserts that are 3 mm long**. The inserts are melted into the radar adapter the same way as the M3 inserts (straight and flush, iron not too hot). The screws are **5 mm** long. The adapter itself needs **four more M3 screws** than the case without it (8 in total, see [Hardware](#hardware)).
 
 Things to keep in mind:
 
 - **Distance to the wall:** The radar sits on two printed posts on the inside of the wall. The posts are 7 x 7 mm and 12.4 mm long, so the front of the radar board (the side with the antenna) is **12.4 mm** from the inside of the wall. This is one of the distances the Hi-Link manual recommends between antenna and wall. The posts are joined to the wall along their full length, so they print without supports. Do not shorten them: with a different distance the signal can get worse.
 - **Wall in front of the radar:** The case wall in front of the module is about **1.4 mm** thick. At this thickness the radar sees through it with almost no loss. Keep the wall flat and the same thickness over the whole antenna area, with no ribs, screw heads or logo embossing in front of it.
 - **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
-- **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The screws of the case stay the same and do not get longer. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
+- **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
 - **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
 - **Connection:** The radar plugs into J501 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
@@ -141,12 +155,7 @@ The case is fitted to the current board outline, including the notch at the top 
 
 ## To do
 
-- [ ] Design an encoder knob (fits the shortened EC11 shaft, 6 mm flatted)
 - [ ] Design a keycap for the Cherry MX mute switch
-- [ ] Choose the M3 heat-set inserts and note their length in this README (the hole is 4.6 mm)
-- [ ] Decide the M2 screw length for the radar and note it here
-- [ ] Check that the radar cable has enough room to plug in at the radar's JST connector
-- [ ] Note the hole diameter for the 3 mm M2 inserts
 
 ## License
 
