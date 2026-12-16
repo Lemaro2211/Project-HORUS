@@ -17,6 +17,8 @@
 # The colour of each type is a slider ("HORUS colour doorbell" etc.), hue
 # 0-255 around the colour wheel: 0 red, 21 orange, 43 yellow, 85 green,
 # 128 cyan, 170 blue, 213 magenta.
+# How long each type stays on the ring is a second number ("HORUS time
+# doorbell" etc.) in seconds; 0 = until the knob is pressed (at most 30 min).
 #
 # The device must be called "horus" in ESPHome (actions esphome.horus_...).
 # If yours has another name, replace "esphome.horus_" below.
@@ -58,6 +60,47 @@ input_number:
     step: 1
     mode: slider
 
+  horus_notify_time_doorbell:
+    name: HORUS time doorbell
+    icon: mdi:timer-outline
+    min: 0
+    max: 3600
+    step: 1
+    unit_of_measurement: s
+    mode: box
+  horus_notify_time_washer:
+    name: HORUS time washing machine
+    icon: mdi:timer-outline
+    min: 0
+    max: 3600
+    step: 1
+    unit_of_measurement: s
+    mode: box
+  horus_notify_time_door:
+    name: HORUS time door open
+    icon: mdi:timer-outline
+    min: 0
+    max: 3600
+    step: 1
+    unit_of_measurement: s
+    mode: box
+  horus_notify_time_alarm:
+    name: HORUS time alarm
+    icon: mdi:timer-outline
+    min: 0
+    max: 3600
+    step: 1
+    unit_of_measurement: s
+    mode: box
+  horus_notify_time_other:
+    name: HORUS time other
+    icon: mdi:timer-outline
+    min: 0
+    max: 3600
+    step: 1
+    unit_of_measurement: s
+    mode: box
+
 script:
   # Show a notification on the HORUS LED ring in the colour of its type.
   # Unknown types use the colour of "other".
@@ -97,7 +140,9 @@ script:
               - solid
       duration:
         name: Duration
-        description: Seconds. 0 = until the knob is pressed (at most 30 minutes). Default 0.
+        description: >-
+          Seconds. 0 = until the knob is pressed (at most 30 minutes). Leave it
+          out to use the "HORUS time ..." of the type.
         example: 0
         selector:
           number:
@@ -117,13 +162,16 @@ script:
       hue_entity: >-
         {% set e = 'input_number.horus_notify_hue_' ~ type_id %}
         {{ e if has_value(e) else 'input_number.horus_notify_hue_other' }}
+      time_entity: >-
+        {% set e = 'input_number.horus_notify_time_' ~ type_id %}
+        {{ e if has_value(e) else 'input_number.horus_notify_time_other' }}
     sequence:
       - action: esphome.horus_notify_led
         data:
           hue: "{{ states(hue_entity) | int(0) }}"
           saturation: "{{ saturation | default(255) | int(255) }}"
           pattern: "{{ pattern | default('pulse') }}"
-          duration: "{{ duration | default(0) | int(0) }}"
+          duration: "{{ (duration if duration is defined else states(time_entity)) | int(0) }}"
 
   horus_clear_notification:
     alias: HORUS clear notification
@@ -132,12 +180,30 @@ script:
     sequence:
       - action: esphome.horus_clear_notification
 
-  # Sets the colour sliders to suggested colours. Run it once after
-  # installing; the sliders keep their values after that.
+  # Sets the colour sliders and times to suggested values. Run it once after
+  # installing; they keep their values after that.
   horus_notify_default_colours:
-    alias: HORUS set default notification colours
+    alias: HORUS set default notification colours and times
     icon: mdi:palette
     sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_time_doorbell
+        data:
+          value: 60   # 1 minute
+      - action: input_number.set_value
+        target:
+          entity_id:
+            - input_number.horus_notify_time_washer
+            - input_number.horus_notify_time_door
+            - input_number.horus_notify_time_alarm
+        data:
+          value: 0    # until the knob is pressed
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.horus_notify_time_other
+        data:
+          value: 300  # 5 minutes
       - action: input_number.set_value
         target:
           entity_id: input_number.horus_notify_hue_doorbell
