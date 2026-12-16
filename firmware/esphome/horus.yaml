@@ -66,6 +66,34 @@ api:
     - script.execute: update_leds
   # Actions Home Assistant can call, e.g. esphome.horus_send_ir_nec
   actions:
+    # Show a notification on the LED ring, e.g. doorbell or washing machine.
+    #   hue         0-255, same scale as "Volume color"
+    #   saturation  0-255 (255 = full colour, 0 = white)
+    #   pattern     "pulse", "blink" or "solid" (anything else = pulse)
+    #   duration    seconds, 0 = until the knob is pressed (at most 30 min)
+    # A new notification replaces the one shown.
+    - action: notify_led
+      variables:
+        hue: int
+        saturation: int
+        pattern: string
+        duration: int
+      then:
+        - lambda: |-
+            id(notify_hue) = std::max(0, std::min(255, hue));
+            id(notify_saturation) = std::max(0, std::min(255, saturation));
+            id(notify_pattern) = pattern == "blink" ? 1 : (pattern == "solid" ? 2 : 0);
+            id(notify_active) = true;
+        - script.execute:
+            id: notification_timeout
+            duration_s: !lambda "return duration;"
+        - script.execute: update_leds
+    # End the notification that is shown
+    - action: clear_notification
+      then:
+        - script.execute:
+            id: end_notification
+            acknowledged: false
     - action: send_ir_nec
       variables:
         address: int
@@ -174,6 +202,24 @@ globals:
     type: int
     restore_value: false
     initial_value: "20"
+  # Notification from Home Assistant (action notify_led), see the README
+  - id: notify_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  - id: notify_hue
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: notify_saturation
+    type: int
+    restore_value: false
+    initial_value: "255"
+  # 0 = pulse, 1 = blink, 2 = solid
+  - id: notify_pattern
+    type: int
+    restore_value: false
+    initial_value: "0"
   # Home Assistant connected, updated by update_leds
   - id: ha_connected
     type: bool
@@ -447,7 +493,10 @@ script:
       - lambda: "id(picking_color) = false;"
       - script.execute: update_leds
 
-  # Move the picked hue by one step (+/- 8 of 256, 32 steps for the circle)
+  # Move the picked hue by one step (+/- 8 of 256, 32 steps for the circle).
+  # The hue is first snapped to the nearest multiple of 8, so every step lands
+  # on the same grid (which includes 0 = red), whatever value was set in
+  # Home Assistant.
   - id: step_color
     mode: queued
     parameters:
@@ -455,8 +504,47 @@ script:
     then:
       - number.set:
           id: volume_color
-          value: !lambda "return (((int) id(volume_color).state + steps * 8) % 256 + 256) % 256;"
+          value: !lambda |-
+            const int cur = (int) id(volume_color).state;
+            const int snapped = ((cur + 4) / 8) * 8;  // nearest multiple of 8
+            return ((snapped + steps * 8) % 256 + 256) % 256;
       - script.execute: color_pick_timeout
+
+  # ---- notifications from Home Assistant (action notify_led)
+  # Ends the notification after its duration. 0 = until the knob is pressed,
+  # but at most 30 minutes, like the 15 minute limit of a ringing timer.
+  - id: notification_timeout
+    mode: restart
+    parameters:
+      duration_s: int
+    then:
+      - delay: !lambda "return (duration_s > 0 ? std::min(duration_s, 24 * 3600) : 30 * 60) * 1000;"
+      - script.execute:
+          id: end_notification
+          acknowledged: false
+
+  - id: end_notification
+    mode: single
+    parameters:
+      acknowledged: bool
+    then:
+      - if:
+          condition:
+            lambda: "return id(notify_active);"
+          then:
+            - lambda: "id(notify_active) = false;"
+            - script.stop: notification_timeout
+            - script.execute: update_leds
+            # Lets an automation react to the knob press. Needs "Allow the
+            # device to perform Home Assistant actions" in the device options.
+            - if:
+                condition:
+                  lambda: "return acknowledged;"
+                then:
+                  - homeassistant.event:
+                      event: esphome.horus_notification_acknowledged
+                      data:
+                        device: ${name}
 
   # Repeat the timer sound until the knob is pressed (or for 15 minutes)
   - id: ring_timer
@@ -506,10 +594,14 @@ script:
   #   2. timer ringing          orange flash
   #   3. no Home Assistant      amber pulse
   #   4. voice assistant        listening / thinking / replying / error
-  #   5. picking volume colour  rainbow with a marker at the chosen hue
-  #   6. volume just changed    volume bar for 3 s
-  #   7. idle effect            chosen with "LED effect" (also during music)
-  # Anything in 1-4 ends colour picking mode (the colour is kept).
+  #   5. notification           from Home Assistant (notify_led)
+  #   6. picking volume colour  rainbow with a marker at the chosen hue
+  #   7. volume just changed    volume bar for 3 s
+  #   8. idle effect            chosen with "LED effect" (also during music)
+  # Anything in 1-5 ends colour picking mode (the colour is kept).
+  # Night mode limits the brightness of everything to "Night brightness" and
+  # hides the idle effect unless "Idle effects in night mode" is on. Timer
+  # and notifications stay visible (at least one LED step).
   - id: update_leds
     mode: restart
     then:
@@ -520,58 +612,87 @@ script:
           then:
             - lambda: "id(ha_connected) = true;"
       - lambda: |-
-          if (id(picking_color) &&
-              (id(mic_muted).state || id(timer_ringing) || !id(ha_connected) || id(va_phase) != 0)) {
+          if (id(picking_color) && (id(mic_muted).state || id(timer_ringing) || !id(ha_connected) ||
+                                    id(va_phase) != 0 || id(notify_active))) {
             id(picking_color) = false;
             id(color_pick_timeout).stop();
           }
+          const bool night = id(night_mode).state;
           auto call = id(leds).turn_on();
+          float brightness = 1.0f;
+          bool attention = false;  // never fully dark, also at night
+          bool idle = false;
           if (id(mic_muted).state) {
             call.set_effect("None");
-            call.set_brightness(0.3f);
             call.set_rgb(1.0f, 0.0f, 0.0f);
+            brightness = 0.3f;
           } else if (id(timer_ringing)) {
             call.set_effect("Timer");
-            call.set_brightness(0.8f);
             call.set_rgb(1.0f, 0.45f, 0.0f);
+            brightness = 0.9f;
+            attention = true;
           } else if (!id(ha_connected)) {
             call.set_effect("No connection");
             call.set_rgb(1.0f, 0.45f, 0.0f);
+            brightness = 0.3f;
           } else if (id(va_phase) != 0) {
             switch (id(va_phase)) {
               case 1: case 2:
                 call.set_rgb(0.0f, 0.4f, 1.0f);
                 call.set_effect("Listening");
+                brightness = 0.8f;
                 break;
               case 3:
                 call.set_rgb(0.0f, 0.4f, 1.0f);
                 call.set_effect("Thinking");
+                brightness = 0.8f;
                 break;
               case 4:
                 call.set_rgb(0.0f, 1.0f, 0.6f);
                 call.set_effect("Replying");
+                brightness = 0.9f;
                 break;
               default:
                 call.set_rgb(1.0f, 0.0f, 0.0f);
                 call.set_effect("Error");
+                brightness = 0.8f;
                 break;
             }
+          } else if (id(notify_active)) {
+            call.set_effect("Notification");
+            call.set_rgb(1.0f, 1.0f, 1.0f);
+            brightness = 0.8f;
+            attention = true;
           } else if (id(picking_color)) {
             call.set_effect("Color picker");
-            call.set_brightness(0.6f);
+            call.set_rgb(1.0f, 1.0f, 1.0f);
+            brightness = 0.6f;
           } else if (id(showing_volume)) {
             call.set_effect("Volume");
-            call.set_brightness(0.6f);
+            call.set_rgb(1.0f, 1.0f, 1.0f);
+            brightness = 0.6f;
           } else {
             const auto effect = id(led_effect).current_option();
-            if (effect == "Off") {
+            if (effect == "Off" || (night && !id(night_idle_effects).state)) {
               id(leds).turn_off().perform();
               return;
             }
             call.set_effect(effect.c_str());
-            call.set_brightness(id(led_effect_brightness).state / 100.0f);
             call.set_rgb(1.0f, 1.0f, 1.0f);
+            brightness = id(led_effect_brightness).state / 100.0f;
+            idle = true;
           }
+          if (night) {
+            brightness = std::min(brightness, id(night_brightness).state / 100.0f);
+          }
+          if (attention) {
+            brightness = std::max(brightness, 1.0f / 255.0f);  // one step, still visible
+          }
+          if (brightness <= 0.0f) {
+            id(leds).turn_off().perform();
+            return;
+          }
+          call.set_brightness(brightness);
           call.perform();
 
 # ================================================================== buttons
@@ -633,7 +754,7 @@ binary_sensor:
               else:
                 - if:
                     condition:
-                      lambda: "return id(showing_volume);"
+                      lambda: "return id(showing_volume) && !id(notify_active);"
                     then:
                       - script.execute: start_color_pick
                     else:
@@ -648,29 +769,38 @@ binary_sensor:
         then:
           - if:
               condition:
-                lambda: "return id(picking_color);"
+                lambda: "return id(timer_ringing);"
               then:
-                # Colour picking mode: only confirm the colour
-                - script.execute: confirm_color_pick
+                - script.execute: stop_timer
               else:
                 - if:
                     condition:
-                      lambda: "return id(timer_ringing);"
+                      lambda: "return id(notify_active);"
                     then:
-                      - script.execute: stop_timer
+                      # Acknowledge the notification, nothing else
+                      - script.execute:
+                          id: end_notification
+                          acknowledged: true
                     else:
                       - if:
                           condition:
-                            or:
-                              - voice_assistant.is_running:
-                              - media_player.is_announcing:
+                            lambda: "return id(picking_color);"
                           then:
-                            - voice_assistant.stop:
-                            - media_player.stop:
-                                id: horus_player
-                                announcement: true
+                            # Colour picking mode: only confirm the colour
+                            - script.execute: confirm_color_pick
                           else:
-                            - media_player.toggle: horus_player
+                            - if:
+                                condition:
+                                  or:
+                                    - voice_assistant.is_running:
+                                    - media_player.is_announcing:
+                                then:
+                                  - voice_assistant.stop:
+                                  - media_player.stop:
+                                      id: horus_player
+                                      announcement: true
+                                else:
+                                  - media_player.toggle: horus_player
       # Hold for 1 s: talk to the assistant without the wake word.
       # In colour picking mode: cancel and restore the previous colour.
       - timing:
@@ -828,6 +958,49 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # Colour of the "Solid" idle effect: hue 0-255 (20 = warm orange) and
+  # saturation 0-255 (0 = white)
+  - platform: template
+    id: solid_color
+    name: "Solid color"
+    icon: mdi:palette
+    entity_category: config
+    min_value: 0
+    max_value: 255
+    step: 1
+    mode: slider
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+  - platform: template
+    id: solid_saturation
+    name: "Solid saturation"
+    icon: mdi:palette-outline
+    entity_category: config
+    min_value: 0
+    max_value: 255
+    step: 1
+    mode: slider
+    initial_value: 255
+    optimistic: true
+    restore_value: true
+
+  # Upper limit for all LED brightness while "Night mode" is on
+  - platform: template
+    id: night_brightness
+    name: "Night brightness"
+    icon: mdi:brightness-4
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: update_leds
+
   # Hue of the volume bar, 0-255 around the colour wheel (20 = orange).
   # Set it here or on the device: turn the knob, then double click while the
   # volume bar is visible.
@@ -893,6 +1066,32 @@ number:
       y2:
         name: "Zone 3 Y2"
 
+switch:
+  # Night mode: switched by Home Assistant, e.g. with an automation at
+  # bedtime. Dims everything to "Night brightness" and hides the idle effect.
+  - platform: template
+    id: night_mode
+    name: "Night mode"
+    icon: mdi:weather-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: update_leds
+    on_turn_off:
+      - script.execute: update_leds
+  # Show the idle effect in night mode too (dimmed)
+  - platform: template
+    id: night_idle_effects
+    name: "Idle effects in night mode"
+    icon: mdi:led-strip-variant
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: update_leds
+    on_turn_off:
+      - script.execute: update_leds
+
 select:
   # Effect on the LED ring while the assistant is idle (also during music).
   # Double click on the knob switches to the next one. Survives a reboot.
@@ -902,6 +1101,7 @@ select:
     icon: mdi:led-strip-variant
     options:
       - "Off"
+      - "Solid"
       - "Color fade"
       - "Breathing"
       - "Rotating gradient"
@@ -938,35 +1138,39 @@ light:
     # The S3 has 8 RMT blocks of 48 symbols (4 TX, 4 RX) shared by the LED
     # strip, both transmitters and both receivers - keep these budgets.
     rmt_symbols: 48
-    # 470 uF on 5 V. At full white each LED draws ~60 mA - mind the supply.
+    # The LED connector LED601 is rated 1.5 A. ESPHome estimates the current
+    # (about 20 mA per colour channel per LED) and dims the whole ring when
+    # it would go above this. 16 LEDs at full white are about 1 A.
+    power_estimation:
+      max_current_ma: 1500
+    # The status effects below are lambdas, not pulse/strobe effects, because
+    # those set an absolute brightness. These follow the brightness set by
+    # update_leds, so night mode can dim them. current_color is the colour
+    # update_leds sets.
     effects:
-      - pulse:
+      - addressable_lambda:
           name: "Listening"
-          transition_length: 500ms
-          update_interval: 500ms
-          min_brightness: 30%
-          max_brightness: 80%
+          update_interval: 30ms
+          lambda: |-
+            const float phase = (millis() % 1000) / 1000.0f;  // 1 s per pulse
+            const float level = 0.375f + 0.625f * (0.5f - 0.5f * cosf(phase * 2.0f * (float) M_PI));
+            it.all() = current_color * (uint8_t) (level * 255);
       - addressable_scan:
           name: "Thinking"
           move_interval: 50ms
           scan_width: 3
-      - pulse:
+      - addressable_lambda:
           name: "Replying"
-          transition_length: 250ms
-          update_interval: 250ms
-          min_brightness: 40%
-          max_brightness: 90%
-      - strobe:
+          update_interval: 30ms
+          lambda: |-
+            const float phase = (millis() % 500) / 500.0f;  // 0.5 s per pulse
+            const float level = 0.45f + 0.55f * (0.5f - 0.5f * cosf(phase * 2.0f * (float) M_PI));
+            it.all() = current_color * (uint8_t) (level * 255);
+      - addressable_lambda:
           name: "Error"
-          colors:
-            - state: true
-              brightness: 80%
-              red: 100%
-              green: 0%
-              blue: 0%
-              duration: 200ms
-            - state: false
-              duration: 200ms
+          update_interval: 50ms
+          lambda: |-
+            it.all() = (millis() % 400) < 200 ? current_color : Color::BLACK;
       - addressable_lambda:
           name: "Volume"
           update_interval: 50ms
@@ -991,25 +1195,41 @@ light:
               it[i] = ESPHSVColor(led_hue, 255, 50).to_rgb();
             }
             it[marker] = ESPHSVColor(hue, 255, 255).to_rgb();
-      - pulse:
+      - addressable_lambda:
           name: "No connection"
-          transition_length: 1500ms
-          update_interval: 1500ms
-          min_brightness: 5%
-          max_brightness: 30%
-      - strobe:
+          update_interval: 50ms
+          lambda: |-
+            const float phase = (millis() % 3000) / 3000.0f;  // 3 s per pulse
+            const float level = 0.17f + 0.83f * (0.5f - 0.5f * cosf(phase * 2.0f * (float) M_PI));
+            it.all() = current_color * (uint8_t) (level * 255);
+      - addressable_lambda:
           name: "Timer"
-          colors:
-            - state: true
-              brightness: 90%
-              red: 100%
-              green: 45%
-              blue: 0%
-              duration: 400ms
-            - state: false
-              duration: 400ms
+          update_interval: 50ms
+          lambda: |-
+            it.all() = (millis() % 800) < 400 ? current_color : Color::BLACK;
+      # Notification from Home Assistant: colour and pattern from notify_led
+      - addressable_lambda:
+          name: "Notification"
+          update_interval: 30ms
+          lambda: |-
+            const Color c = ESPHSVColor((uint8_t) id(notify_hue), (uint8_t) id(notify_saturation), 255).to_rgb();
+            float level = 1.0f;
+            if (id(notify_pattern) == 0) {         // pulse, 1.5 s
+              const float phase = (millis() % 1500) / 1500.0f;
+              level = 0.15f + 0.85f * (0.5f - 0.5f * cosf(phase * 2.0f * (float) M_PI));
+            } else if (id(notify_pattern) == 1) {  // blink, 0.5 s on / 0.5 s off
+              level = (millis() % 1000) < 500 ? 1.0f : 0.0f;
+            }
+            it.all() = c * (uint8_t) (level * 255);
 
       # ---- idle effects, chosen with the "LED effect" select
+      # Ambient: the whole ring in one colour, from "Solid color" and
+      # "Solid saturation" (saturation 0 = white)
+      - addressable_lambda:
+          name: "Solid"
+          update_interval: 100ms
+          lambda: |-
+            it.all() = ESPHSVColor((uint8_t) id(solid_color).state, (uint8_t) id(solid_saturation).state, 255).to_rgb();
       # Ambient: the whole ring slowly cycles through all colours
       - addressable_lambda:
           name: "Color fade"

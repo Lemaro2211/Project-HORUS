@@ -34,10 +34,10 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Microphones | `i2s_audio` microphone, I2S bus 2, secondary mode, 16 kHz, 32 bit, stereo |
 | Audio output | `i2s_audio` speaker on I2S bus 1 → `mixer` → two `resampler`s → `speaker` media player with separate announcement and media pipelines |
 | Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
-| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
+| Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, acknowledge a notification, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
 | Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
 | Climate | BME280 at 0x76: temperature, humidity, pressure |
-| LEDs | Status display plus idle effects, see [LED ring](#led-ring). Also controllable as a normal light. |
+| LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED601) with ESPHome's `power_estimation`. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
 | 433 MHz | CC1101 in ASK/OOK mode at 433.92 MHz, GDO0 = TX data, GDO2 = RX data. Received codes go to the log (raw), send with `esphome.horus_send_rf_raw`. |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
@@ -53,17 +53,19 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 | 2 | Timer ringing | Orange flash |
 | 3 | No Home Assistant connection | Amber pulse |
 | 4 | Voice assistant | Blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error |
-| 5 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
-| 6 | Volume changed | Volume bar for 3 s, in the **Volume color** |
-| 7 | Idle effect | Chosen with **LED effect**, also while music plays |
+| 5 | Notification | Colour and pattern sent by Home Assistant, see [Notifications](#notifications) |
+| 6 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
+| 7 | Volume changed | Volume bar for 3 s, in the **Volume color** |
+| 8 | Idle effect | Chosen with **LED effect**, also while music plays |
 
-Priorities 1–4 also end colour picking mode; the colour picked so far is kept.
+Priorities 1–5 also end colour picking mode; the colour picked so far is kept. In [night mode](#night-mode) everything is dimmed.
 
 Idle effects, selected with the **LED effect** select in Home Assistant or by double clicking the knob. The choice survives a reboot. **LED effect brightness** sets their brightness.
 
 | Effect | What it does |
 |---|---|
 | Off | Ring stays dark |
+| Solid | Whole ring in one colour, no animation. Colour from **Solid color** (hue 0–255, 20 = warm orange) and **Solid saturation** (0–255, 0 = white). |
 | Color fade | Whole ring slowly cycles through all colours (about 30 s) |
 | Breathing | Warm glow that slowly fades in and out (5 s) |
 | Rotating gradient | Rainbow that slowly turns around the ring (about 15 s per turn) |
@@ -79,11 +81,70 @@ The volume bar uses the hue in **Volume color** (0–255 around the colour wheel
 
 1. Turn the knob, so the volume bar shows.
 2. While it is visible, double click. The ring shows the colour wheel, dimmed, with one LED at full brightness at the chosen colour.
-3. Turn the knob to move through the colours (32 steps for the full circle). The volume does not change in this mode.
+3. Turn the knob to move through the colours (32 steps for the full circle, always on multiples of 8, so red = 0 is reachable from any value). The volume does not change in this mode.
 4. Press once to keep the colour. The volume bar shows briefly in it.
 5. Hold for 1 s to cancel and go back to the previous colour.
 
 After 5 s without turning or pressing, the mode ends and keeps the colour. In this mode a press only confirms the colour: it doesn't stop a timer or pause the music.
+
+### Notifications
+
+Home Assistant can show a notification on the ring, for example for the doorbell or a finished washing machine. It is shown above the volume bar, colour picking and the idle effect, so it is visible while music plays. When it ends, the ring goes back to what it showed before. A new notification replaces the one shown.
+
+Action `esphome.horus_notify_led`. ESPHome actions have no optional fields, so give all four:
+
+| Field | Values |
+|---|---|
+| `hue` | 0–255, same scale as **Volume color** (0 = red, 85 = green, 170 = blue) |
+| `saturation` | 0–255, 255 = full colour, 0 = white |
+| `pattern` | `pulse` (1.5 s), `blink` (0.5 s on, 0.5 s off) or `solid`. Anything else is treated as `pulse`. |
+| `duration` | Seconds. `0` = until the knob is pressed, but at most 30 minutes. |
+
+```yaml
+action: esphome.horus_notify_led
+data:
+  hue: 30
+  saturation: 255
+  pattern: pulse
+  duration: 0
+```
+
+It ends when:
+- the knob is pressed (this press does nothing else, like stopping a ringing timer),
+- Home Assistant calls `esphome.horus_clear_notification`,
+- or its duration runs out.
+
+A knob press sends the event `esphome.horus_notification_acknowledged` (with `device: horus`), so an automation can react. Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
+
+Notifications use 80 % brightness, like a ringing timer, so they can be seen across the room.
+
+### Night mode
+
+| Entity | Default | What it does |
+|---|---|---|
+| **Night mode** (switch) | off | Turns night mode on or off. Survives a reboot. |
+| **Night brightness** (number) | 10 % | While night mode is on, nothing is brighter than this: mute indicator, voice assistant, volume bar, colour picking, notifications and timer. |
+| **Idle effects in night mode** (switch) | off | When off, the ring stays dark while idle at night. When on, the idle effect is shown, also limited to **Night brightness**. |
+
+A ringing timer and notifications are never fully dark: at 0 % night brightness they still show at the lowest LED step.
+
+HORUS has no clock of its own for this. Switch **Night mode** from Home Assistant, for example:
+
+```yaml
+automation:
+  - alias: HORUS night mode
+    triggers:
+      - trigger: time
+        at: "22:30:00"
+        id: "on"
+      - trigger: time
+        at: "07:00:00"
+        id: "off"
+    actions:
+      - action: "switch.turn_{{ trigger.id }}"
+        target:
+          entity_id: switch.horus_night_mode
+```
 
 ### WLED
 
