@@ -80,8 +80,8 @@ api:
         duration: int
       then:
         - lambda: |-
-            id(notify_hue) = std::max(0, std::min(255, hue));
-            id(notify_saturation) = std::max(0, std::min(255, saturation));
+            id(notify_hue) = std::max<int>(0, std::min<int>(255, hue));
+            id(notify_saturation) = std::max<int>(0, std::min<int>(255, saturation));
             id(notify_pattern) = pattern == "blink" ? 1 : (pattern == "solid" ? 2 : 0);
             id(notify_active) = true;
         - script.execute:
@@ -518,7 +518,7 @@ script:
     parameters:
       duration_s: int
     then:
-      - delay: !lambda "return (duration_s > 0 ? std::min(duration_s, 24 * 3600) : 30 * 60) * 1000;"
+      - delay: !lambda "return (duration_s > 0 ? std::min<int>(duration_s, 24 * 3600) : 30 * 60) * 1000;"
       - script.execute:
           id: end_notification
           acknowledged: false
