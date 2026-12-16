@@ -46,7 +46,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 
 ## HORUS in pictures
 
-All pictures and GIFs on this page are renders of the real board and case files. The firmware part of the functions below is written but has not run on real hardware yet.
+All pictures and GIFs on this page are renders of the real board files. The firmware part of the functions below is written but has not run on real hardware yet.
 
 ### Hears: two microphones and the XMOS voice processor
 
@@ -206,49 +206,9 @@ The LED ring shows what the assistant is doing (listening, thinking, replying, e
 
 ## Case
 
-<p align="center">
-  <img src="docs/images/case/case-closed.jpg" alt="Closed case" width="420">
-  <img src="docs/images/case/case-exploded.jpg" alt="Case exploded: top, bottom plate and TPU foot" width="420">
-</p>
+HORUS has a 3D-printable case, designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It has three parts (top part, bottom plate, TPU foot) and an optional adapter for the radar plus a knob for the rotary encoder.
 
-The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It is 3D-printable and has an opening for the rotary encoder, the mute button and the antenna. It has three parts: the top part, the bottom plate and a foot made of TPU. The board sits on four standoffs that screw into M3 threaded inserts.
-
-<p align="center">
-  <img src="docs/images/case/case-explode.gif" alt="Case coming apart" width="640">
-</p>
-
-### Cross-section
-
-<img src="docs/images/case/case-section.jpg" alt="Cross-section of the case" width="640">
-
-Above the tallest part, the electrolytic capacitor C601, there are about 5 mm of air to the ceiling of the case.
-
-### Board inside the case
-
-<img src="docs/images/case/case-board-xray.jpg" alt="Board inside the case, transparent view" width="640">
-
-The rotary encoder and the Cherry switch for muting sit in the case and are connected to the board by cable.
-
-### Radar adapter and knob (optional)
-
-<table>
-  <tr>
-    <td><img src="docs/images/case/case-radar-adapter.jpg" alt="Optional radar adapter between top part and bottom plate" width="400"></td>
-    <td><img src="docs/images/case/case-knob.jpg" alt="Knob on the rotary encoder" width="400"></td>
-  </tr>
-  <tr>
-    <td>The optional adapter (teal) holds the HLK-LD2450 at the right distance from the wall. With it the bottom plate and the foot sit 20 mm further away from the top part. It needs four more M3 screws.</td>
-    <td>A knob for the rotary encoder is included.</td>
-  </tr>
-</table>
-
-<img src="docs/images/case/case-section-radar-adapter.jpg" alt="Cross-section of the case with the radar adapter between the top part and the bottom plate" width="640">
-
-Cross-section with the radar adapter (teal) between the top part and the bottom plate. The radar module itself is not shown in this render.
-
-- Case description, parts list, screw counts and print settings: [`hardware/case/README.md`](hardware/case/README.md)
-- Source file: [`hardware/case/HORUS_CASE.sc`](hardware/case/HORUS_CASE.sc)
-- Board STEP model: [`hardware/Board_STEP/ha-voice-satellite.step`](hardware/Board_STEP/ha-voice-satellite.step)
+Everything about the case (parts list, screws and inserts, print settings, radar adapter, cross-sections) is in the [case README](hardware/case/README.md). The source file is [`hardware/case/HORUS_CASE.sc`](hardware/case/HORUS_CASE.sc), the board STEP model is [`hardware/Board_STEP/ha-voice-satellite.step`](hardware/Board_STEP/ha-voice-satellite.step).
 
 ## Flashing
 
