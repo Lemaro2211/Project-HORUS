@@ -30,7 +30,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 
 ### Voice and audio
 - Two-microphone array with XMOS XU316 voice processing
-- Hardware mic-mute button with a dedicated mute header (J802)
+- Hardware mic-mute button with a dedicated mute header (J802). Muting cuts the power and the clock of the microphones in hardware.
 - 3.5 mm line-out (PCM5102A DAC) for soundbars or active speakers
 - Rotary encoder with push button for volume and quick actions, connected over JST
 
@@ -41,7 +41,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 ### Signals and control
 - **433 MHz radio (CC1101 transceiver) for sending and receiving**, with a U.FL connector for an external antenna
 - Infrared transmitter (VSMB10940) and receiver (TSOP75238) to learn and send remote-control codes
-- Addressable LEDs (ARGB header, 5 V, data on IO21)
+- Addressable LEDs (ARGB header, 5 V, data on IO21, up to 1.5 A) with status display and several idle effects, some of them music reactive
 
 ### Board and expansion
 - 2x3 expansion header: GND, +3.3 V, +5 V, I2C (SDA/SCL) and one free GPIO
@@ -54,7 +54,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 
 | Block | Part | Notes |
 |---|---|---|
-| Main MCU | ESP32-S3-WROOM-1 | Wi-Fi, BLE, ESPHome |
+| Main MCU | ESP32-S3-WROOM-1-N16R8 | Wi-Fi, BLE, ESPHome. 16 MB flash, 8 MB octal PSRAM |
 | Audio front end | XMOS XU316 | Voice processing for the mic array |
 | DAC | PCM5102A | Line-out on a 3.5 mm jack |
 | Power input | CH224A | USB-C, fixed 5 V |
@@ -74,11 +74,11 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 | J401 | U.FL | 433 MHz antenna |
 | J501 | Radar (LD2450) | +5 V, GND, RX IO18, TX IO17 |
 | J701 | 3.5 mm audio jack | Line-out |
-| J801 | XMOS JTAG | 2x5 header |
+| J801 | XMOS JTAG | 2x5 header, see [Flashing the XMOS](#flashing-the-xmos-xu316) |
 | J802 | Mute | JST |
-| LED601 | ARGB LEDs | +5 V, DATA IO21, GND |
+| LED601 | ARGB LEDs | +5 V, DATA IO21, GND. 1.5 A max |
 
-Other GPIOs: IR LED IO38, IR receiver IO39. The same pin map is printed on the back of the board.
+Other GPIOs: IR LED IO38, IR receiver IO39. The same pin map is printed on the back of the board. The full pin map with all net names is in [`firmware/README.md`](firmware/README.md#pin-map-esp32-s3-wroom-1).
 
 ## Radio (433 MHz)
 
@@ -93,40 +93,67 @@ The board carries a TI CC1101 sub-GHz transceiver connected to the ESP32-S3 over
 | GDO0 | IO48 |
 | GDO2 | IO11 |
 
-It works half-duplex: it can send and receive, but not both at the same time. Typical uses are 433 MHz sockets, remote controls, weather sensors and similar devices. Check your local rules before transmitting (in the EU the allowed transmit power on 433 MHz is low, around 10 mW ERP). The hardware is ready; the firmware side is still to be added.
+It works half-duplex: it can send and receive, but not both at the same time. Typical uses are 433 MHz sockets, remote controls, weather sensors and similar devices. Check your local rules before transmitting (in the EU the allowed transmit power on 433 MHz is low, around 10 mW ERP). The radio is configured in the ESPHome file, but it has not been tested on hardware yet.
+
+## Firmware
+
+The firmware has two parts, both described in [`firmware/README.md`](firmware/README.md):
+
+- **ESP32-S3:** an [ESPHome](https://esphome.io/) configuration ([`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml)) with wake word, voice assistant, media player, timers, presence radar, climate sensor, IR and 433 MHz radio.
+- **XMOS XU316:** firmware built on the Home Assistant Voice PE firmware, with HORUS board support ([`firmware/xmos/`](firmware/xmos/)).
+
+The LED ring shows what the assistant is doing (listening, thinking, replying, error, timers, no connection) and has idle effects: colour fade, breathing, rotating gradient, level meter, spectrum and a WLED receiver. The knob sets the volume and can also pick the colour of the volume bar.
+
+> Both parts compile (ESPHome validates, GitHub Actions builds the XMOS firmware), but **nothing has been tested on real hardware yet**.
 
 ## Case
 
-The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It is 3D-printable and has an opening for the rotary encoder, the mute button and the antenna.
+The case is designed in [SolidCraft](https://github.com/tangency-labs/solidcraft). It is 3D-printable and has an opening for the rotary encoder, the mute button and the antenna. An optional radar adapter holds the HLK-LD2450 behind the front wall. A knob for the encoder is included.
 
+- Case description, parts list, screw counts and print settings: [`hardware/case/README.md`](hardware/case/README.md)
 - Source file: [`hardware/case/HORUS_CASE.sc`](hardware/case/HORUS_CASE.sc)
 - Board STEP model: [`hardware/Board_STEP/ha-voice-satellite.step`](hardware/Board_STEP/ha-voice-satellite.step)
+
+## Flashing
+
+### Flashing the ESP32-S3
+
+1. Connect a USB-UART adapter to J201 (TX IO43, RX IO44, GND).
+2. Hold the board in boot mode (IO0 low) while powering it up.
+3. Flash with ESPHome, either from the Home Assistant ESPHome add-on or with `esphome run firmware/esphome/horus.yaml`. Set up `secrets.yaml` first, see [`firmware/esphome/README.md`](firmware/esphome/README.md).
+
+After the first flash, updates can go over the air.
+
+### Flashing the XMOS XU316
+
+The QSPI flash (U801) of the XMOS is empty on a new board. The first flash goes over the JTAG header **J801** with an XMOS xTAG adapter, or directly into the flash chip with a CH341A and an SOIC-8 clip. Details, the J801 pinout and the build instructions are in [`firmware/xmos/README.md`](firmware/xmos/README.md#flashing). After that, ESPHome can update the XMOS over I2C.
 
 ## Repository layout
 
 | Folder | Contents | License |
 |---|---|---|
 | `hardware/kicad/` | KiCad schematic and PCB | CC BY-NC-SA 4.0 |
-| `hardware/gerber/` | Fabrication files | CC BY-NC-SA 4.0 |
-| `hardware/bom/` | Bill of materials | CC BY-NC-SA 4.0 |
+| `hardware/gerber/` | Fabrication files (added when the board is final) | CC BY-NC-SA 4.0 |
+| `hardware/bom/` | Bill of materials (`ha-voice-satellite.csv`) | CC BY-NC-SA 4.0 |
 | `hardware/case/` | 3D-printable case | CC BY 4.0 |
 | `docs/` | Documentation, images and info video | CC BY-NC-SA 4.0 |
 | `firmware/esphome/` | ESPHome configuration | MIT |
+| `firmware/xmos/` | XMOS XU316 firmware (Voice PE based) | XMOS Public Licence |
 
 ## Getting started
 
-1. Order the PCB from the files in `hardware/gerber/` and the parts from `hardware/bom/`.
-2. Print the case from `hardware/case/`.
-3. Flash the ESPHome configuration from `firmware/esphome/` over the UART header (J201).
+1. Get the PCB made from the files in `hardware/gerber/` (once they are published) and order the parts from the BOM in `hardware/bom/`.
+2. Print the case from `hardware/case/`. The case README lists the screws and inserts you need.
+3. Flash the XMOS first, then the ESP32-S3, see [Flashing](#flashing).
 4. Add the device to Home Assistant and set up your voice assistant.
 
 ## Status
 
-Work in progress. The board design is current; firmware support for individual parts, such as the 433 MHz radio, is being added step by step. Issues and pull requests are welcome.
+Work in progress. The schematic and the board layout are current and ready for the first prototypes. Firmware support for the individual parts is being added step by step, and none of it has run on real hardware yet. Issues and pull requests are welcome, see [`CONTRIBUTING.md`](CONTRIBUTING.md). Please also read the [Code of Conduct](CODE_OF_CONDUCT.md), the [security policy](SECURITY.md) and the [accessibility notes](ACCESSIBILITY.md).
 
 ## License
 
-- **Firmware** (`firmware/`): [MIT](firmware/LICENSE). Use it however you like.
+- **Firmware** (`firmware/`): [MIT](firmware/LICENSE). Use it however you like. The folder `firmware/xmos/` is derived from XMOS and Nabu Casa code and uses the XMOS Public Licence, see [`firmware/xmos/README.md`](firmware/xmos/README.md#license).
 - **Case** (`hardware/case/`): [CC BY 4.0](hardware/case/LICENSE). Free to use, modify and sell with credit.
 - **Hardware and documentation** (everything else): [CC BY-NC-SA 4.0](LICENSE-HARDWARE). You may build, modify and share the board for non-commercial purposes, as long as you credit the original and share your changes under the same license. **Selling boards or kits based on this design is not permitted.**
 
