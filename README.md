@@ -86,7 +86,7 @@ The TSOP75238 receiver learns the codes of your remote controls, and the VSMB109
 
 ### Signals: 433 MHz radio
 
-<img src="docs/images/features/radio-433.jpg" alt="433 MHz radio with CC1101" width="640">
+<img src="docs/images/features/radio-433.gif" alt="433 MHz radio with CC1101" width="640">
 
 The CC1101 sends and receives on 433 MHz, for radio sockets, remote controls and weather sensors that have no Wi-Fi. It works half-duplex.
 
