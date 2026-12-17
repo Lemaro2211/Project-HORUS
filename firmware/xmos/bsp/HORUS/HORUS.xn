@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  PROJECT HORUS - XU316-1024-QF60B-C24 (U802) board description.
+  PROJECT HORUS - XU316-1024-QF60B-C24 (U702) board description.
   Derived from the Home Assistant Voice PE board (NC-VOICE-KIT.xn), which
-  uses the same XMOS pin-out. Net names and U802 pin numbers from
+  uses the same XMOS pin-out. Net names and U702 pin numbers from
   hardware/kicad/ha-voice-satellite.kicad_pcb.
   This Software is subject to the terms of the XMOS Public Licence: Version 1.
 -->
@@ -18,13 +18,13 @@
     <!-- Same package type string as the Voice PE, which also fits a QF60B part -->
     <Package id="0" Type="XS3-UnA-1024-QF60A">
       <Nodes>
-        <!-- 24 MHz crystal X801. The app reprograms the PLLs at boot. -->
+        <!-- 24 MHz crystal X701. The app reprograms the PLLs at boot. -->
         <Node Id="0" InPackageId="0" Type="XS3-L16A-1024" SystemFrequency="600MHz" Oscillator="24MHz" referencefrequency="100MHz">
           <Boot>
             <Source Location="bootFlash"/>
           </Boot>
           <Tile Number="0" Reference="tile[0]">
-            <!-- QSPI flash U801 (W25Q32JV): CS X0D01 pin 3, CLK X0D10 pin 5, D0-D3 X0D04-07 -->
+            <!-- QSPI flash U701 (W25Q32JV): CS X0D01 pin 3, CLK X0D10 pin 5, D0-D3 X0D04-07 -->
             <Port Location="XS1_PORT_1B"  Name="PORT_SQI_CS_0"/>
             <Port Location="XS1_PORT_1C"  Name="PORT_SQI_SCLK_0"/>
             <Port Location="XS1_PORT_4B"  Name="PORT_SQI_SIO_0"/>
@@ -41,7 +41,7 @@
 
             <!-- I2S bus 2: processed microphones -> ESP32-S3, XU316 is master.
                  MCLK2 X0D36 pin 43 gets the app PLL clock from X1D11 pin 14
-                 through the 0 ohm link R823 (like R146 on the Voice PE).
+                 through the 0 ohm link R704 (like R146 on the Voice PE).
                  I2S2_BCLK X0D35 pin 41 -> ESP IO13
                  I2S2_LRCLK X0D39 pin 47 -> ESP IO14
                  I2S2_DATA X0D11 pin 7  -> ESP IO15 -->
@@ -60,9 +60,9 @@
             <Port Location="XS1_PORT_1G"  Name="PORT_NOT_IN_PACKAGE_0"/>
           </Tile>
           <Tile Number="1" Reference="tile[1]">
-            <!-- Two PDM MEMS mics (MK801/MK802, T3902) sharing one data line.
-                 MIC_CLK X1D22 pin 39 (via R806 and buffer U803)
-                 MIC_DATA X1D13 pin 32 (via buffer U803, gated by the mute flip-flop) -->
+            <!-- Two PDM MEMS mics (MK701/MK702, T3902) sharing one data line.
+                 MIC_CLK X1D22 pin 39 (via R707 and buffer U703)
+                 MIC_DATA X1D13 pin 32 (via buffer U703, gated by the mute flip-flop) -->
             <Port Location="XS1_PORT_1G"  Name="PORT_PDM_CLK"/>
             <Port Location="XS1_PORT_1F"  Name="PORT_PDM_DATA"/>
 

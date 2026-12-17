@@ -24,7 +24,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 
 ### Voice and audio
 - Two-microphone array with XMOS XU316 voice processing
-- Hardware mic-mute button with a dedicated mute header (J802). Muting cuts the power and the clock of the microphones in hardware.
+- Hardware mic-mute button with a dedicated mute header (J702). Muting cuts the power and the clock of the microphones in hardware.
 - 3.5 mm line-out (PCM5102A DAC) for soundbars or active speakers
 - Rotary encoder with push button for volume and quick actions, connected over JST
 
@@ -169,11 +169,11 @@ There are also states for errors (blinking), timers, notifications, the volume b
 | J202 | Rotary encoder (JST) | A IO5, B IO16, SW IO2, GND |
 | J203 | Expansion header 2x6 | 1 GND, 2 +3.3 V, 3 +5 V, 4 SDA IO8, 5 SCL IO9, 6 IO1, 7 IO40, 8 IO41, 9 IO47, 10 IO48, 11 IO11, 12 GND |
 | J301 | USB-C | Power |
-| J501 | Radar (LD2450) | +5 V, GND, RX IO18, TX IO17 |
-| J701 | 3.5 mm audio jack | Line-out |
-| J801 | XMOS JTAG | 2x5 header, see [Flashing the XMOS](#flashing-the-xmos-xu316) |
-| J802 | Mute | JST |
-| LED601 | ARGB LEDs | +5 V, DATA IO21, GND. 1.5 A max |
+| J401 | Radar (LD2450) | +5 V, GND, RX IO18, TX IO17 |
+| J601 | 3.5 mm audio jack | Line-out |
+| J701 | XMOS JTAG | 2x5 header, see [Flashing the XMOS](#flashing-the-xmos-xu316) |
+| J702 | Mute | JST |
+| LED501 | ARGB LEDs | +5 V, DATA IO21, GND. 1.5 A max |
 
 Other GPIOs: IR LED IO38, IR receiver IO39, knock interrupt IO42. The same pin map is printed on the back of the board. The full pin map with all net names is in [`firmware/README.md`](firmware/README.md#pin-map-esp32-s3-wroom-1).
 
@@ -206,7 +206,7 @@ After the first flash, updates can go over the air.
 
 ### Flashing the XMOS XU316
 
-The QSPI flash (U801) of the XMOS is empty on a new board. The first flash goes over the JTAG header **J801** with an XMOS xTAG adapter, or directly into the flash chip with a CH341A and an SOIC-8 clip. Details, the J801 pinout and the build instructions are in [`firmware/xmos/README.md`](firmware/xmos/README.md#flashing). After that, ESPHome can update the XMOS over I2C.
+The QSPI flash (U701) of the XMOS is empty on a new board. The first flash goes over the JTAG header **J701** with an XMOS xTAG adapter, or directly into the flash chip with a CH341A and an SOIC-8 clip. Details, the J701 pinout and the build instructions are in [`firmware/xmos/README.md`](firmware/xmos/README.md#flashing). After that, ESPHome can update the XMOS over I2C.
 
 ## Repository layout
 

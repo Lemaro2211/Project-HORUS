@@ -51,15 +51,15 @@ All pins taken from the KiCad schematic in [`../hardware/kicad/`](../hardware/ki
 | `I2S2_BCLK` | IO13 | XMOS | I2S bus 2, bit clock |
 | `I2S2_LRCLK` | IO14 | XMOS | I2S bus 2, word select |
 | `I2S2_DATA` | IO15 | XMOS | I2S bus 2, data |
-| `XU316_RST` | IO12 | XMOS reset | Drives Q801. IO12 high = XMOS held in reset |
+| `XU316_RST` | IO12 | XMOS reset | Drives Q701. IO12 high = XMOS held in reset |
 
-The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the XMOS, not from the ESP. Audio output therefore goes through the XMOS. Bus 1 carries playback (ESP → XMOS, forwarded to the PCM5102A) and bus 2 the processed microphones (XMOS → ESP), with the XMOS as clock master on both. See [`esphome/README.md`](esphome/README.md#i2s-contract-with-the-xmos-firmware). The 0 Ω resistor R823 between U802 pin 14 (X1D11, app PLL clock out) and pin 43 (X0D36) brings the audio master clock to tile 0, which runs bus 2. See [`xmos/README.md`](xmos/README.md#audio-master-clock).
+The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the XMOS, not from the ESP. Audio output therefore goes through the XMOS. Bus 1 carries playback (ESP → XMOS, forwarded to the PCM5102A) and bus 2 the processed microphones (XMOS → ESP), with the XMOS as clock master on both. See [`esphome/README.md`](esphome/README.md#i2s-contract-with-the-xmos-firmware). The 0 Ω resistor R704 between U702 pin 14 (X1D11, app PLL clock out) and pin 43 (X0D36) brings the audio master clock to tile 0, which runs bus 2. See [`xmos/README.md`](xmos/README.md#audio-master-clock).
 
 ### Mute
 
 | Net | GPIO | Notes |
 |---|---|---|
-| `ESP_MUTE_DET` | IO4 | Reads the mute state. The mute button (J802) toggles a 74LVC1G74 flip-flop that switches the mics off in hardware; the ESP only detects it. Needs the internal pull-up, high = muted. |
+| `ESP_MUTE_DET` | IO4 | Reads the mute state. The mute button (J702) toggles a 74LVC1G74 flip-flop that switches the mics off in hardware; the ESP only detects it. Needs the internal pull-up, high = muted. |
 
 ### Controls
 
@@ -75,15 +75,15 @@ The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the X
 |---|---|---|---|
 | `I2C_SDA` | IO8 | J203 pin 4 | Shared I2C bus, 100 kHz: VEML3235SL (0x10), LIS2DW12 (0x18), XMOS (0x42), SGP41 (0x59), SCD41 (0x62), BME280 (0x76), expansion header. 4.7 kΩ pull-ups on the board. |
 | `I2C_SCL` | IO9 | J203 pin 5 | |
-| `RADAR_TX` | IO17 | J501 | UART to the LD2450 |
-| `RADAR_RX` | IO18 | J501 | UART from the LD2450 |
+| `RADAR_TX` | IO17 | J401 | UART to the LD2450 |
+| `RADAR_RX` | IO18 | J401 | UART from the LD2450 |
 | `KNOCK_INT` | IO42 | | INT1 of the LIS2DW12. Wired, but not used by the firmware: ESPHome reads the tap flags over I2C. |
 
 ### Light and infrared
 
 | Net | GPIO | Connector | Notes |
 |---|---|---|---|
-| `LED_DATA` | IO21 | LED601 | ARGB data, LEDs powered from 5 V |
+| `LED_DATA` | IO21 | LED501 | ARGB data, LEDs powered from 5 V |
 | `IR_Send` | IO38 | | IR LED (VSMB10940) |
 | `IR_Receive` | IO39 | | IR receiver (TSOP75238) |
 
@@ -105,9 +105,9 @@ The XU316 runs the Home Assistant Voice PE firmware (XMOS FFVA reference design)
 
 | Item | Details |
 |---|---|
-| Chip | XMOS XU316-1024-QF60B-C24 (U802) |
-| Firmware storage | QSPI flash U801 (`QSPI_CLK`, `QSPI_CS_N`, `QSPI_D0` to `QSPI_D3`) |
-| First flash | JTAG header J801, 2x5 (`TCK`, `TMS`, `TDI`, `TDO`, `RST_N`) |
+| Chip | XMOS XU316-1024-QF60B-C24 (U702) |
+| Firmware storage | QSPI flash U701 (`QSPI_CLK`, `QSPI_CS_N`, `QSPI_D0` to `QSPI_D3`) |
+| First flash | JTAG header J701, 2x5 (`TCK`, `TMS`, `TDI`, `TDO`, `RST_N`) |
 | Updates | From ESPHome over I2C (XU316 at address 0x42) |
 | Reset from the ESP | `XU316_RST` on IO12 |
 

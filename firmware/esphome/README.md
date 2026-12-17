@@ -41,7 +41,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
 | Light | VEML3235SL at 0x10 (side-looking, at the board edge behind the case window): illuminance in lx every 15 s, automatic gain. Correct for the window with the `multiply` filter. |
 | Knock | LIS2DW12 at 0x18: double knock starts the assistant, single knock dismisses a timer, notification or answer. See [Knock detection](#knock-detection). |
-| LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED601) with ESPHome's `power_estimation`. |
+| LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED501) with ESPHome's `power_estimation`. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
 | Diagnostics | Wi-Fi signal, restart button |
@@ -192,12 +192,12 @@ How it works: ESPHome's `lis2dw12` component sets up the chip's built-in tap det
 
 These come from the netlist, not just the net names:
 
-- **XMOS reset:** IO12 drives the gate of Q801 (BSS138), which pulls `RST_N` low. IO12 **high = XMOS in reset**. R814 (470 k) keeps the XMOS running while the ESP boots. `voice_kit` pulses the reset at boot; it uses the same polarity as on the Voice PE, so no inversion is needed.
-- **Mute detect:** `MUTE_ON` high disables the mic buffers U803 (muted). It reaches IO4 through U803 and the Schottky diode D801, which can only pull the pin low. The ESP internal pull-up is required, and IO4 **high = muted**.
-- **LED data:** goes through a 74AHCT1G125 (U601, non-inverting) to 5 V and a 470 Ω series resistor.
-- **IR LED:** low-side switched by Q601, IO38 high = LED on.
+- **XMOS reset:** IO12 drives the gate of Q701 (BSS138), which pulls `RST_N` low. IO12 **high = XMOS in reset**. R715 (470 k) keeps the XMOS running while the ESP boots. `voice_kit` pulses the reset at boot; it uses the same polarity as on the Voice PE, so no inversion is needed.
+- **Mute detect:** `MUTE_ON` high disables the mic buffers U703 (muted). It reaches IO4 through U703 and the Schottky diode D701, which can only pull the pin low. The ESP internal pull-up is required, and IO4 **high = muted**.
+- **LED data:** goes through a 74AHCT1G125 (U501, non-inverting) to 5 V and a 470 Ω series resistor.
+- **IR LED:** low-side switched by Q501, IO38 high = LED on.
 - **IR receiver:** TSOP75238 output, active low.
-- **Radar:** J501 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
+- **Radar:** J401 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
 - **BME280:** SDO is tied to GND, so the address is 0x76.
 - **RMT:** the S3 has 8 RMT memory blocks, shared by the LED ring and the IR transmitter and receiver. The config sets `rmt_symbols` explicitly.
 - **I2C bus (IO8/IO9, 100 kHz):** VEML3235SL 0x10, LIS2DW12 0x18 (SA0 to GND), XMOS 0x42, SGP41 0x59, SCD41 0x62, BME280 0x76. No address conflicts.

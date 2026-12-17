@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the PROJECT HORUS firmware for the XMOS XU316 (U802).
+# Build the PROJECT HORUS firmware for the XMOS XU316 (U702).
 #
 # The firmware is the Home Assistant Voice PE XU316 firmware
 # (esphome/voice-kit-xmos-firmware, XMOS FFVA reference design) at a pinned
@@ -15,7 +15,7 @@
 #   --prepare-only  fetch and patch the sources, don't build (no XTC tools needed)
 #
 # Output in firmware/xmos/out/:
-#   horus_xmos_<version>.xe             for flashing over JTAG (J801)
+#   horus_xmos_<version>.xe             for flashing over JTAG (J701)
 #   horus_xmos_<version>_upgrade.bin    for updates from the ESP32-S3 over I2C
 #   horus_xmos_<version>_upgrade.bin.md5
 set -euo pipefail

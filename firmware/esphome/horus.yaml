@@ -10,7 +10,7 @@
 substitutions:
   name: horus
   friendly_name: HORUS
-  # Number of LEDs on the ARGB strip connected to LED601.
+  # Number of LEDs on the ARGB strip connected to LED501.
   led_count: "16"
   # Gain applied to the wake word audio. The Voice PE uses 4 with its XMOS
   # firmware; lower it if wake words trigger too easily.
@@ -129,7 +129,7 @@ captive_portal:
 
 # ==================================================================== XMOS
 # The voice_kit component from the Home Assistant Voice PE resets the XU316
-# (IO12 high = reset through Q801), reads its firmware version, selects what
+# (IO12 high = reset through Q701), reads its firmware version, selects what
 # the two mic channels carry and can update the XMOS firmware over I2C.
 external_components:
   - source:
@@ -229,8 +229,8 @@ globals:
 # ===================================================================== buses
 i2c:
   id: i2c_bus
-  sda: GPIO8           # I2C_SDA, 4.7k pull-up R501
-  scl: GPIO9           # I2C_SCL, 4.7k pull-up R502
+  sda: GPIO8           # I2C_SDA, 4.7k pull-up R401
+  scl: GPIO9           # I2C_SCL, 4.7k pull-up R402
   # Shared with the XMOS (0x42), BME280 (0x76), SCD41 (0x62), SGP41 (0x59),
   # LIS2DW12 (0x18), VEML3235SL (0x10) and the expansion header J203.
   # Keep it at 100 kHz.
@@ -242,8 +242,8 @@ i2c:
 
 uart:
   id: radar_uart
-  tx_pin: GPIO17       # RADAR_TX -> J501 pin 4 (LD2450 RX)
-  rx_pin: GPIO18       # RADAR_RX <- J501 pin 3 (LD2450 TX)
+  tx_pin: GPIO17       # RADAR_TX -> J401 pin 4 (LD2450 RX)
+  rx_pin: GPIO18       # RADAR_RX <- J401 pin 3 (LD2450 TX)
   baud_rate: 256000
   parity: NONE
   stop_bits: 1
@@ -832,9 +832,9 @@ button:
 
 # =================================================================== inputs
 binary_sensor:
-  # The mute button J802 toggles the 74LVC1G74 (U805). MUTE_ON high disables
-  # the mic buffers U803 in hardware. ESP_MUTE_DET reaches IO4 through the
-  # Schottky D801 (cathode on the buffered MUTE_ON), so the diode can only pull
+  # The mute button J702 toggles the 74LVC1G74 (U705). MUTE_ON high disables
+  # the mic buffers U703 in hardware. ESP_MUTE_DET reaches IO4 through the
+  # Schottky D701 (cathode on the buffered MUTE_ON), so the diode can only pull
   # the pin low: internal pull-up needed, pin HIGH = muted.
   - platform: gpio
     id: mic_muted
@@ -1011,7 +1011,7 @@ sensor:
           else:
             - media_player.volume_down: horus_player
 
-  # BME280 (U501), SDO tied to GND -> address 0x76
+  # BME280 (U402), SDO tied to GND -> address 0x76
   - platform: bme280_i2c
     i2c_id: i2c_bus
     address: 0x76
@@ -1033,7 +1033,7 @@ sensor:
       name: "Pressure"
       oversampling: 4x
 
-  # SCD41 (U502): CO2. Its own temperature and humidity are hidden by default,
+  # SCD41 (U404): CO2. Its own temperature and humidity are hidden by default,
   # the sensor warms itself a little; the BME280 is the reference.
   - platform: scd4x
     i2c_id: i2c_bus
@@ -1052,7 +1052,7 @@ sensor:
       name: "SCD41 humidity"
       disabled_by_default: true
 
-  # SGP41 (U503): VOC and NOx index (100 / 1 = normal air). Compensated with
+  # SGP41 (U403): VOC and NOx index (100 / 1 = normal air). Compensated with
   # the BME280 values, which are better than the SCD41's near the vents.
   - platform: sgp4x
     i2c_id: i2c_bus
@@ -1359,7 +1359,7 @@ text_sensor:
 
 # ===================================================================== light
 light:
-  # LED_DATA goes through the 74AHCT1G125 (U601) level shifter to 5 V.
+  # LED_DATA goes through the 74AHCT1G125 (U501) level shifter to 5 V.
   - platform: esp32_rmt_led_strip
     id: leds
     name: "LED ring"
@@ -1372,7 +1372,7 @@ light:
     # The S3 has 8 RMT blocks of 48 symbols (4 TX, 4 RX), shared by the LED
     # ring and the IR transmitter and receiver.
     rmt_symbols: 48
-    # The LED connector LED601 is rated 1.5 A. ESPHome estimates the current
+    # The LED connector LED501 is rated 1.5 A. ESPHome estimates the current
     # (about 20 mA per colour channel per LED) and dims the whole ring when
     # it would go above this. 16 LEDs at full white are about 1 A.
     power_estimation:
@@ -1535,7 +1535,7 @@ horus_wled:
   port: 21324
 
 # ============================================================ knock sensor
-# LIS2DW12 (U504), SA0 to GND = address 0x18. Its INT1 is wired to IO42
+# LIS2DW12 (U401), SA0 to GND = address 0x18. Its INT1 is wired to IO42
 # (KNOCK_INT), but ESPHome's component reads the latched tap flags over I2C
 # every 50 ms instead (a 2-byte read, about 1 % of the bus), so IO42 is not
 # used. Threshold and timing are set by knock_apply_settings.
@@ -1555,7 +1555,7 @@ lis2dw12_i2c:
 
 # ================================================================== infrared
 remote_transmitter:
-  # VSMB10940 driven low-side by Q601 (BSS138), pin high = LED on
+  # VSMB10940 driven low-side by Q501 (BSS138), pin high = LED on
   - id: ir_tx
     pin: GPIO38          # IR_Send
     carrier_duty_percent: 50%

@@ -1,6 +1,6 @@
 # XMOS XU316 Firmware
 
-Firmware for the XMOS XU316 audio front end (U802) on the HORUS board.
+Firmware for the XMOS XU316 audio front end (U702) on the HORUS board.
 
 > **Status: not built or tested yet.** The sources are ready, and the build script's fetch and patch steps have been tested. The firmware itself has not been compiled here, because that needs the XMOS XTC tools. The GitHub Actions workflow [`xmos-firmware.yml`](../../.github/workflows/xmos-firmware.yml) compiles it on every push.
 
@@ -12,7 +12,7 @@ HORUS uses the XMOS pin-out of the [Home Assistant Voice PE](https://github.com/
 |---|---|
 | [`build.sh`](build.sh) | Fetches upstream at the pinned commit, applies the HORUS changes, builds |
 | [`VERSION`](VERSION) | HORUS XMOS firmware version |
-| [`bsp/HORUS/HORUS.xn`](bsp/HORUS/HORUS.xn) | Board description: port map, annotated with HORUS net names and U802 pins |
+| [`bsp/HORUS/HORUS.xn`](bsp/HORUS/HORUS.xn) | Board description: port map, annotated with HORUS net names and U702 pins |
 | [`bsp/HORUS/HORUS.cmake`](bsp/HORUS/HORUS.cmake) | Board support target |
 | [`bsp/ffva_int_horus.cmake`](bsp/ffva_int_horus.cmake) | HORUS build targets |
 | [`patches/`](patches/) | Source changes to upstream (DAC passthrough, build hooks). Patches in subfolders apply inside that submodule, e.g. `patches/modules/rtos/`. |
@@ -23,7 +23,7 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 
 | | |
 |---|---|
-| Microphones | 2 PDM mics (MK801/MK802) on one data line, 3.072 MHz PDM clock, 16 kHz pipeline |
+| Microphones | 2 PDM mics (MK701/MK702) on one data line, 3.072 MHz PDM clock, 16 kHz pipeline |
 | Voice processing | Echo cancellation (AEC), interference canceller (IC), noise suppression (NS), automatic gain control (AGC) |
 | Echo reference | The playback the ESP sends, downsampled to 16 kHz, so the AEC removes HORUS's own music |
 | I2S bus 1 (tile 1) | XU316 is master, 48 kHz, 32 bit stereo. Receives playback from the ESP (`I2S_DIN_SEC`, X1D00) and **forwards it to the PCM5102A** (`I2S_DAC_DIN`, X1D34) |
@@ -31,7 +31,7 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 | Channel stages | What channel 0/1 carry (raw mic, AEC, IC, NS or AGC) is set from ESPHome. HORUS uses AGC on channel 0 (speech recognition) and NS on channel 1 (wake word), like the Voice PE. |
 | DAC soft mute | `RST_DAC` (X0D32 → PCM5102A XSMT) is released once audio is running |
 | I2C | Slave at address **0x42** on the shared bus: control, version and firmware update (DFU) from the ESP |
-| Mute | Handled in hardware (U805 gates the mic data and clock), nothing to do in firmware |
+| Mute | Handled in hardware (U705 gates the mic data and clock), nothing to do in firmware |
 
 ### Changes compared to the Voice PE firmware
 
@@ -43,7 +43,7 @@ The board code (`platform/`) is the Voice PE one, unchanged. `build.sh` copies i
 
 ## Audio master clock
 
-I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. Like the Voice PE (R146), HORUS connects **U802 pin 14 (X1D11, net `XMOS_MCLK`) to pin 43 (X0D36, net `XMOS_MCLK2`)** through the 0 Ω resistor **R823**, and the firmware uses X0D36 as `PORT_MCLK2_IN_OUT` on tile 0.
+I2S bus 2 runs on tile 0, and as I2S master it needs the 24.576 MHz audio master clock. On the xcore.ai the application PLL that makes this clock only comes out on X1D11, which belongs to tile 1. Like the Voice PE (R146), HORUS connects **U702 pin 14 (X1D11, net `XMOS_MCLK`) to pin 43 (X0D36, net `XMOS_MCLK2`)** through the 0 Ω resistor **R704**, and the firmware uses X0D36 as `PORT_MCLK2_IN_OUT` on tile 0.
 
 **Do not leave this resistor off.** Without it bus 2 gets no clock and the ESP gets no microphone audio. Playback still works, because bus 1 runs on tile 1. The resistor is there so the link can be opened while debugging and the clock can be probed on its pads.
 
@@ -78,7 +78,7 @@ Output in `firmware/xmos/out/`:
 
 ## Flashing
 
-The QSPI flash (U801) is empty on a new board, so the first flash has to go over **JTAG (J801)** with an XMOS xTAG adapter:
+The QSPI flash (U701) is empty on a new board, so the first flash has to go over **JTAG (J701)** with an XMOS xTAG adapter:
 
 ```bash
 xflash --factory firmware/xmos/out/horus_xmos_0.1.0.xe
@@ -94,7 +94,7 @@ xflash --factory firmware/xmos/out/horus_xmos_0.1.0.xe
 
 > Pin 4 carries +5 V and pin 6 +1.8 V. Check the pinout of your JTAG adapter before you connect it.
 
-Without an xTAG, the flash can also be written directly with a CH341A and an SOIC-8 clip. Create a raw flash image with `xflash --factory <file>.xe -o horus_flash.bin` (check `xflash --help` for your tools version). Hold the XU316 in reset while doing this, so it doesn't drive the flash: connect J801 pin 1 (`RST_N`) to pin 2 (GND).
+Without an xTAG, the flash can also be written directly with a CH341A and an SOIC-8 clip. Create a raw flash image with `xflash --factory <file>.xe -o horus_flash.bin` (check `xflash --help` for your tools version). Hold the XU316 in reset while doing this, so it doesn't drive the flash: connect J701 pin 1 (`RST_N`) to pin 2 (GND).
 
 After that, ESPHome can update the firmware over I2C. Take the URL and MD5 of the `_upgrade.bin` from the GitHub release and fill in the `firmware:` block under `voice_kit:` in [`../esphome/horus.yaml`](../esphome/horus.yaml).
 

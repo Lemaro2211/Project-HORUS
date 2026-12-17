@@ -58,7 +58,6 @@ Use 3MF if your slicer supports it (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura)
 | 2x M2x5 screws (optional) | For the radar. They go through the radar board into the two M2 inserts. |
 | Rotary encoder | EC11-style with push switch, see the encoder section below |
 | Cherry MX style switch | Mic-mute button, fits a 14 x 14 mm cut-out |
-| 433 MHz antenna | Connects to the U.FL connector J401 |
 
 ## Hardware
 
@@ -100,7 +99,7 @@ Things to keep in mind:
 - **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
 - **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
-- **Connection:** The radar plugs into J501 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
+- **Connection:** The radar plugs into J401 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
 
 ## Reference models
 
@@ -145,9 +144,8 @@ Tips:
 2. Melt the four M3 heat-set inserts into the case with a soldering iron (straight and flush), let them cool, then screw the four standoffs into them.
 3. Optional, only with the radar adapter: melt the M2 inserts into the adapter and fix the radar with M2 screws.
 4. Shorten the encoder legs, solder the cables, and mount the encoder and the mute switch.
-5. Plug in the antenna at J401 and route the cable so it does not press on the board.
-6. Optional: plug the radar cable into J501.
-7. Set the board into the case and close it.
+5. Optional: plug the radar cable into J401.
+6. Set the board into the case and close it.
 
 ## Fit check
 
