@@ -67,13 +67,19 @@ One press mutes the microphones, a second press turns them on again. A flip-flop
 
 <img src="docs/images/features/radar-zones.gif" alt="Radar tracking people and zones" width="640">
 
-The HLK-LD2450 tracks up to three people and supports zones such as a sofa or a desk. The BME280 measures temperature, humidity and air pressure, so Home Assistant can heat exactly this room.
+The HLK-LD2450 tracks up to three people and supports zones such as a sofa or a desk. The BME280 measures temperature, humidity and air pressure, so Home Assistant can heat exactly this room. The SCD41 measures CO2 and the SGP41 a VOC and NOx index, so you can see when a room needs fresh air. The VEML3235SL measures the room light at the edge of the board.
+
+<img src="docs/images/features/sensors.jpg" alt="CO2, VOC and NOx, light and knock sensors on the board" width="640">
 
 ### Rotary encoder and volume
 
 <img src="docs/images/features/volume-knob.gif" alt="Rotary encoder changing the volume, shown on the LED ring" width="640">
 
 Turning the knob sets the volume and the LED ring shows it in percent for three seconds. Pressing it starts or pauses the music. A double click switches the LED effect, and while the volume display is visible it picks the colour.
+
+### Reacts: knock
+
+Knock on the case or on the table next to it. A double knock starts the voice assistant, like the wake word. A single knock dismisses a running timer, a notification or an answer. The LIS2DW12 accelerometer detects the knocks itself and tells the ESP32-S3 over an interrupt on IO42, so the ESP32-S3 does not have to poll it.
 
 ### Understands: voice assistant
 
@@ -101,7 +107,7 @@ The PCM5102A DAC plays music on the 3.5 mm jack, for example to a soundbar. Musi
     <td><img src="docs/images/features/power.jpg" alt="Power supply with regulators" width="400"></td>
   </tr>
   <tr>
-    <td>Radar, encoder, LED ring and mute button use latched JST-XH connectors. There is also a UART header and a 2x3 expansion header.</td>
+    <td>Radar, encoder, LED ring and mute button use latched JST-XH connectors. There is also a UART header and a 2x6 expansion header.</td>
     <td>USB-C with a fixed 5 V (CH224A) and ESD protection. Regulators make 3.3 V, 1.8 V and 0.9 V. The LED connector delivers up to 1.5 A.</td>
   </tr>
 </table>
@@ -110,7 +116,7 @@ The PCM5102A DAC plays music on the 3.5 mm jack, for example to a soundbar. Musi
 
 <table>
   <tr>
-    <td><img src="docs/images/features/back-side.jpg" alt="Board, back side with pin map" width="400"></td>
+    <td><img src="docs/images/features/back-side.jpg" alt="Board, all four copper layers" width="400"></td>
     <td><img src="docs/images/features/esp32.jpg" alt="ESP32-S3-WROOM-1-N16R8 module" width="400"></td>
   </tr>
   <tr>
@@ -142,6 +148,8 @@ The ring has 16 ARGB LEDs. A double click on the knob switches the idle effect, 
 | Listening | Calm pulse, 1 s per pulse. | <img src="docs/images/led/listening.gif" width="140" alt="Listening"> |
 | Thinking | A small light runs back and forth. | <img src="docs/images/led/thinking.gif" width="140" alt="Thinking"> |
 | Replying | Faster pulse, 0.5 s per pulse. | <img src="docs/images/led/replying.gif" width="140" alt="Replying"> |
+
+The ring also adapts to the room. With the VEML3235SL light sensor it gets dimmer in a dark room, switches to night mode by itself after the room has been dark for 2 minutes, and shows the idle effect only while the radar sees someone. All three can be switched off in Home Assistant.
 
 There are also states for errors (blinking), timers, notifications, the volume bar, colour picking and a lost connection. The ESPHome code for all of them is in [`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml). The ring is limited to 1.5 A in the firmware, so the connector is never overloaded.
 
