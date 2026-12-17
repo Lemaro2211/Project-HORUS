@@ -5900,7 +5900,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 223.52 124.4599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6306,7 +6306,7 @@
 				)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 238.76 124.46 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7498,7 +7498,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 270.51 124.4599 0)
 			(show_name no)
 			(do_not_autoplace no)

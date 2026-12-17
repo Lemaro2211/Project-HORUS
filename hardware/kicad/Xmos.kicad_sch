@@ -12487,7 +12487,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 302.006 153.416 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13094,7 +13094,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 204.216 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13278,7 +13278,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 382.016 155.956 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14603,7 +14603,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 388.366 227.076 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15561,7 +15561,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 243.205 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16043,7 +16043,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 361.696 42.926 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16522,7 +16522,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 44.196 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16706,7 +16706,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 307.086 32.766 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17548,7 +17548,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 284.226 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17815,7 +17815,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 60.706 211.836 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17999,7 +17999,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 238.506 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20231,7 +20231,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 111.506 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20583,7 +20583,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 55.626 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23729,7 +23729,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 361.696 87.376 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24247,7 +24247,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 220.345 207.01 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25221,7 +25221,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 227.076 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26055,7 +26055,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 91.186 233.426 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26777,7 +26777,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 134.366 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27621,7 +27621,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 389.636 204.216 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28060,7 +28060,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 261.366 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28407,7 +28407,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 202.565 213.36 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29210,7 +29210,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 249.936 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29394,7 +29394,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 67.056 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31080,7 +31080,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 272.796 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31514,7 +31514,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 158.496 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32154,7 +32154,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 122.936 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32338,7 +32338,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 98.806 233.426 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32957,7 +32957,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF 50V"
+		(property "Value" "100nF 25V"
 			(at 215.646 262.636 0)
 			(show_name no)
 			(do_not_autoplace no)
