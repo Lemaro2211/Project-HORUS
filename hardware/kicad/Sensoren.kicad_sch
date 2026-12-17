@@ -1590,13 +1590,13 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "EasyEDA:VEML7700-TR"
+		(symbol "EasyEDA:VEML3235SL"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "LED"
+			(property "Reference" "U"
 				(at 0 8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1606,7 +1606,7 @@
 					)
 				)
 			)
-			(property "Value" "VEML7700-TR"
+			(property "Value" "VEML3235SL"
 				(at 0 -8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1616,7 +1616,7 @@
 					)
 				)
 			)
-			(property "Footprint" "EasyEDA:LED-SMD_4P-L6.8-W2.4_VEML7700-TR"
+			(property "Footprint" "EasyEDA:LED-SMD_4P-L3.0-W1.5_VEML3235SL"
 				(at 0 -11.43 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1627,7 +1627,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/C504893.pdf"
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C3678626.pdf"
 				(at 0 -13.97 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1660,7 +1660,7 @@
 					)
 				)
 			)
-			(property "MPN" "VEML7700-TR"
+			(property "MPN" "VEML3235SL"
 				(at 0 -19.05 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1671,7 +1671,7 @@
 					)
 				)
 			)
-			(property "LCSC Part" "C504893"
+			(property "LCSC Part" "C3678626"
 				(at 0 -21.59 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1682,7 +1682,7 @@
 					)
 				)
 			)
-			(symbol "VEML7700-TR_0_1"
+			(symbol "VEML3235SL_0_1"
 				(rectangle
 					(start -2.54 6.35)
 					(end 5.08 -6.35)
@@ -1708,7 +1708,7 @@
 				(pin unspecified line
 					(at -5.08 3.81 0)
 					(length 2.54)
-					(name "SCL"
+					(name "VDD"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1726,7 +1726,7 @@
 				(pin unspecified line
 					(at -5.08 1.27 0)
 					(length 2.54)
-					(name "VDD"
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1744,7 +1744,7 @@
 				(pin unspecified line
 					(at -5.08 -1.27 0)
 					(length 2.54)
-					(name "GND"
+					(name "SDA"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1762,7 +1762,7 @@
 				(pin unspecified line
 					(at -5.08 -3.81 0)
 					(length 2.54)
-					(name "SDA"
+					(name "SCL"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3056,7 +3056,7 @@
 	)
 	(global_label "I2C_SDA"
 		(shape input)
-		(at 54.61 87.63 180)
+		(at 55.88 83.82 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3065,7 +3065,7 @@
 		)
 		(uuid "6fc37654-b897-47fb-93b6-487dfd8988f2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 54.61 87.63 0)
+			(at 55.88 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3168,7 +3168,7 @@
 	)
 	(global_label "I2C_SCL"
 		(shape input)
-		(at 54.61 80.01 180)
+		(at 55.88 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3177,7 +3177,7 @@
 		)
 		(uuid "9e7f0d39-2042-43c9-95cd-5ebfab6a011d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 54.61 80.01 0)
+			(at 55.88 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5998,6 +5998,127 @@
 		)
 	)
 	(symbol
+		(lib_id "EasyEDA:VEML3235SL")
+		(at 60.96 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "630b1c6d-999f-46b1-badb-18748fbba153")
+		(property "Reference" "U405"
+			(at 67.31 81.2799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "VEML3235SL"
+			(at 67.31 83.8199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "EasyEDA:LED-SMD_4P-L3.0-W1.5_VEML3235SL"
+			(at 60.96 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C3678626.pdf"
+			(at 60.96 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 60.96 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "VISHAY(威世)"
+			(at 60.96 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "VEML3235SL"
+			(at 60.96 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part" "C3678626"
+			(at 60.96 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "4"
+			(uuid "b6e151db-dc95-4895-a946-6509b662cf28")
+		)
+		(pin "1"
+			(uuid "e408dde1-7af7-4a4c-b7e6-c0adea0cb508")
+		)
+		(pin "2"
+			(uuid "5e7b3cbd-af2c-4a4f-ad0d-c9fc2930198b")
+		)
+		(pin "3"
+			(uuid "d4b5c55e-dba3-4d30-81d9-50e67f713d23")
+		)
+		(instances
+			(project "ha-voice-satellite"
+				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/4149218b-31da-4988-bef8-e15c04b94aa4"
+					(reference "U405")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 147.32 71.12 90)
 		(unit 1)
@@ -7057,127 +7178,6 @@
 		)
 	)
 	(symbol
-		(lib_id "EasyEDA:VEML7700-TR")
-		(at 59.69 83.82 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "8b1e58d7-a993-459e-9acc-ee11a1a68cc5")
-		(property "Reference" "LED401"
-			(at 66.04 82.5499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "VEML7700-TR"
-			(at 66.04 85.0899 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "EasyEDA:LED-SMD_4P-L6.8-W2.4_VEML7700-TR"
-			(at 59.69 95.25 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C504893.pdf"
-			(at 59.69 97.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 59.69 83.82 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "VISHAY(威世)"
-			(at 59.69 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "VEML7700-TR"
-			(at 59.69 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part" "C504893"
-			(at 59.69 105.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "6cd6b15e-ac2b-4f65-aa62-f7902c4d62a6")
-		)
-		(pin "3"
-			(uuid "2aae97de-8751-46bc-b56c-095230529d41")
-		)
-		(pin "1"
-			(uuid "c7fc6138-7f14-4b0b-a8d4-bea50f755226")
-		)
-		(pin "4"
-			(uuid "bc73dd08-fefb-47b3-b58e-e143ffcee43b")
-		)
-		(instances
-			(project "ha-voice-satellite"
-				(path "/12e7b8e9-e1c6-4d15-9563-c7e61d5dec82/4149218b-31da-4988-bef8-e15c04b94aa4"
-					(reference "LED401")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 129.54 93.98 0)
 		(unit 1)
@@ -7335,7 +7335,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 54.61 82.55 90)
+		(at 55.88 78.74 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7345,7 +7345,7 @@
 		(dnp no)
 		(uuid "9ed0c3a0-35ab-4512-ad99-683e9083d89f")
 		(property "Reference" "#PWR0444"
-			(at 54.61 82.55 0)
+			(at 55.88 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7356,7 +7356,7 @@
 			)
 		)
 		(property "Value" "+3.3V"
-			(at 48.514 82.55 90)
+			(at 49.784 78.74 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7366,7 +7366,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 54.61 82.55 0)
+			(at 55.88 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7377,7 +7377,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 82.55 0)
+			(at 55.88 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7388,7 +7388,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 54.61 82.55 0)
+			(at 55.88 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8177,7 +8177,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 54.61 85.09 270)
+		(at 55.88 81.28 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8188,7 +8188,7 @@
 		(fields_autoplaced yes)
 		(uuid "ed40aded-c683-492f-896b-96b181566594")
 		(property "Reference" "#PWR0445"
-			(at 48.26 85.09 0)
+			(at 49.53 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8199,7 +8199,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 50.8 85.0899 90)
+			(at 52.07 81.2799 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8210,7 +8210,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 54.61 85.09 0)
+			(at 55.88 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8221,7 +8221,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 54.61 85.09 0)
+			(at 55.88 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8232,7 +8232,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 54.61 85.09 0)
+			(at 55.88 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8693,16 +8693,6 @@
 			"a2bfb166-59f6-406d-8e53-3ff300e2683c" "a6fbf6ee-1115-4f50-a4f0-3fbc2331e5e9"
 			"b5796b65-a412-4a69-a990-1152136d9998" "e16f8291-f103-49cf-be73-11f08c2f5279"
 			"f705d77a-68cb-4a6f-a4e0-fe0f74d449b3" "fa8044ca-b9d4-41c2-9a0f-46759e5a3ecd"
-		)
-	)
-	(group ""
-		(uuid "1445c079-083c-4921-8a5c-561736cf9f3c")
-		(members "18851f3a-836b-45db-8d71-61aa10d7307e" "3ee7c0e7-c545-4713-9c97-8a2d7472fc40"
-			"6fc37654-b897-47fb-93b6-487dfd8988f2" "86f8d529-7b91-43db-8e34-f08f8d2b7c08"
-			"880165ab-ea59-4979-93bc-4840cc9ebe4a" "8b1e58d7-a993-459e-9acc-ee11a1a68cc5"
-			"9e7f0d39-2042-43c9-95cd-5ebfab6a011d" "9ed0c3a0-35ab-4512-ad99-683e9083d89f"
-			"ed40aded-c683-492f-896b-96b181566594" "fce5686d-e1b4-4362-b70a-514179ed1698"
-			"fecec675-deab-425c-9905-864b258b42ca"
 		)
 	)
 	(group ""
