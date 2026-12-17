@@ -59,9 +59,9 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 | 5 | Notification | Colour and pattern sent by Home Assistant, see [Notifications](#notifications) |
 | 6 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
 | 7 | Volume changed | Volume bar for 3 s, in the **Volume color** |
-| 8 | Idle effect | Chosen with **LED effect**, also while music plays |
+| 8 | Idle effect | Chosen with **LED effect**, also while music plays. Only while someone is in the room, see [Room light and presence](#room-light-and-presence). |
 
-Priorities 1–5 also end colour picking mode; the colour picked so far is kept. In [night mode](#night-mode) everything is dimmed.
+Priorities 1–5 also end colour picking mode; the colour picked so far is kept. In [night mode](#night-mode) everything is dimmed, and [auto brightness](#room-light-and-presence) follows the room light.
 
 Idle effects, selected with the **LED effect** select in Home Assistant or by double clicking the knob. The choice survives a reboot. **LED effect brightness** sets their brightness.
 
@@ -133,7 +133,7 @@ Notifications use 80 % brightness, like a ringing timer, so they can be seen acr
 
 A ringing timer and notifications are never fully dark: at 0 % night brightness they still show at the lowest LED step.
 
-HORUS has no clock of its own for this. Switch **Night mode** from Home Assistant, for example:
+Night mode can switch itself with the room light (**Auto night mode**, see [Room light and presence](#room-light-and-presence)), or from Home Assistant on a schedule. Use one or the other, otherwise they fight. With a schedule, turn **Auto night mode** off and use an automation like this:
 
 ```yaml
 automation:
@@ -150,6 +150,24 @@ automation:
         target:
           entity_id: switch.horus_night_mode
 ```
+
+### Room light and presence
+
+The light sensor (VEML3235SL) and the radar adapt the ring to the room:
+
+| Entity | Default | What it does |
+|---|---|---|
+| **Auto brightness** (switch) | on | All LEDs follow the room light: full brightness in a bright room, dimmed in a dark one. Applies to everything, also the timer and notifications. |
+| **Auto brightness minimum** (number) | 20 % | Brightness in a dark room, in % of normal |
+| **Dark room light** (number) | 5 lx | At or below this the LEDs run at the minimum |
+| **Bright room light** (number) | 300 lx | At or above this the LEDs run at full brightness. In between they follow a log scale, like the eye. |
+| **Auto night mode** (switch) | on | Switches **Night mode** on after the room has been darker than **Night mode below** for 2 min, and off after it has been brighter than 3× that for 2 min |
+| **Night mode below** (number) | 2 lx | Light level for auto night mode |
+| **Idle LEDs only when someone is here** (switch) | on | The idle effect only shows while the radar sees someone. Mute, timer, assistant, notifications and the volume bar always show. **Turn this off if no radar is fitted**, otherwise the idle effect never shows. |
+
+How long the idle effect stays on after someone leaves is set with **Presence timeout** (radar). The light level is averaged over 1 min, so a shadow or a passing car doesn't change the LEDs.
+
+To set it up, check **Illuminance** against a lux meter or a phone app first (see the `multiply` filter in `horus.yaml`). Then watch **Illuminance** with the ring off and at full brightness: if it rises much, light from the ring reaches the sensor, and the case needs a better light barrier.
 
 ### WLED
 

@@ -220,6 +220,20 @@ globals:
     type: bool
     restore_value: false
     initial_value: "false"
+  # Auto brightness: factor for all LED brightness, set by auto_light
+  - id: auto_dim_factor
+    type: float
+    restore_value: false
+    initial_value: "1.0"
+  # Auto night mode: since when (millis) the room is dark / bright again
+  - id: auto_dark_since
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  - id: auto_bright_since
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
   # Home Assistant connected, updated by update_leds
   - id: ha_connected
     type: bool
@@ -512,6 +526,55 @@ script:
             return ((snapped + steps * 8) % 256 + 256) % 256;
       - script.execute: color_pick_timeout
 
+  # ---- light and presence
+  # Runs on every Illuminance reading (15 s, averaged over 1 min).
+  # Auto brightness: below "Dark room light" all LEDs run at "Auto brightness
+  # minimum", above "Bright room light" at full brightness, in between on a
+  # log scale (how the eye sees it). Auto night mode: switches "Night mode"
+  # on after 2 min below "Night mode below", and off again after 2 min above
+  # 3x that value (the gap keeps the LEDs' own light from toggling it).
+  - id: auto_light
+    mode: queued
+    max_runs: 2
+    then:
+      - lambda: |-
+          const float lux = id(illuminance).state;
+          if (std::isnan(lux)) return;
+          const float lo = std::max(0.1f, id(auto_dark_lux).state);
+          const float hi = std::max(lo * 2.0f, id(auto_bright_lux).state);
+          float t = (log10f(std::max(lux, 0.01f)) - log10f(lo)) / (log10f(hi) - log10f(lo));
+          t = std::max(0.0f, std::min(1.0f, t));
+          const float min_f = id(auto_min_brightness).state / 100.0f;
+          const float f = min_f + (1.0f - min_f) * t;
+          const bool changed = fabsf(f - id(auto_dim_factor)) > 0.02f;
+          id(auto_dim_factor) = f;
+
+          if (id(auto_night).state) {
+            const uint32_t now = millis();
+            const float thr = id(auto_night_lux).state;
+            if (lux < thr) {
+              id(auto_bright_since) = 0;
+              if (id(auto_dark_since) == 0) {
+                id(auto_dark_since) = now;
+              } else if (!id(night_mode).state && now - id(auto_dark_since) > 120000) {
+                id(night_mode).turn_on();
+              }
+            } else if (lux > thr * 3.0f) {
+              id(auto_dark_since) = 0;
+              if (id(auto_bright_since) == 0) {
+                id(auto_bright_since) = now;
+              } else if (id(night_mode).state && now - id(auto_bright_since) > 120000) {
+                id(night_mode).turn_off();
+              }
+            } else {
+              id(auto_dark_since) = 0;
+              id(auto_bright_since) = 0;
+            }
+          }
+          if (changed && id(auto_brightness).state) {
+            id(update_leds).execute();
+          }
+
   # ---- knock detection (LIS2DW12, see "accel" below)
   # Writes the tap threshold and double-knock window to the accelerometer.
   # While music or an announcement plays, "Knock threshold during audio" is
@@ -728,6 +791,9 @@ script:
   #   7. volume just changed    volume bar for 3 s
   #   8. idle effect            chosen with "LED effect" (also during music)
   # Anything in 1-5 ends colour picking mode (the colour is kept).
+  # The idle effect (8) only shows while the radar sees someone, if "Idle LEDs
+  # only when someone is here" is on. 1-7 always show.
+  # Auto brightness scales everything with the room light (see auto_light).
   # Night mode limits the brightness of everything to "Night brightness" and
   # hides the idle effect unless "Idle effects in night mode" is on. Timer
   # and notifications stay visible (at least one LED step).
@@ -802,7 +868,8 @@ script:
             brightness = 0.6f;
           } else {
             const auto effect = id(led_effect).current_option();
-            if (effect == "Off" || (night && !id(night_idle_effects).state)) {
+            const bool nobody = id(idle_needs_presence).state && !id(presence).state;
+            if (effect == "Off" || nobody || (night && !id(night_idle_effects).state)) {
               id(leds).turn_off().perform();
               return;
             }
@@ -810,6 +877,9 @@ script:
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = id(led_effect_brightness).state / 100.0f;
             idle = true;
+          }
+          if (id(auto_brightness).state) {
+            brightness *= id(auto_dim_factor);
           }
           if (night) {
             brightness = std::min(brightness, id(night_brightness).state / 100.0f);
@@ -964,7 +1034,11 @@ binary_sensor:
   # ---- LD2450 presence (radar is optional, mounted on the HORUS adapter)
   - platform: ld2450
     has_target:
+      id: presence
       name: "Presence"
+      # How long it stays on after someone leaves: "Presence timeout"
+      on_state:
+        - script.execute: update_leds
     has_moving_target:
       name: "Moving target"
     has_still_target:
@@ -1080,6 +1154,11 @@ sensor:
     auto_gain: true
     filters:
       - multiply: 1.0
+      - sliding_window_moving_average:
+          window_size: 4
+          send_every: 1
+    on_value:
+      - script.execute: auto_light
 
   - platform: ld2450
     target_count:
@@ -1138,6 +1217,67 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # ---- auto brightness and auto night mode (see auto_light)
+  # LED brightness in a dark room, in % of normal
+  - platform: template
+    id: auto_min_brightness
+    name: "Auto brightness minimum"
+    icon: mdi:brightness-4
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 5
+    max_value: 100
+    step: 5
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: auto_light
+  # At or below this the LEDs run at "Auto brightness minimum"
+  - platform: template
+    id: auto_dark_lux
+    name: "Dark room light"
+    icon: mdi:weather-night
+    entity_category: config
+    unit_of_measurement: "lx"
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: auto_light
+  # At or above this the LEDs run at full brightness
+  - platform: template
+    id: auto_bright_lux
+    name: "Bright room light"
+    icon: mdi:white-balance-sunny
+    entity_category: config
+    unit_of_measurement: "lx"
+    min_value: 50
+    max_value: 2000
+    step: 10
+    initial_value: 300
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: auto_light
+  # Auto night mode switches on below this (and off above 3x this)
+  - platform: template
+    id: auto_night_lux
+    name: "Night mode below"
+    icon: mdi:weather-night
+    entity_category: config
+    unit_of_measurement: "lx"
+    min_value: 0.5
+    max_value: 50
+    step: 0.5
+    initial_value: 2
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: auto_light
   # Knock detection tuning, see the README. Steps of 62.5 mg (range +-2 g).
   - platform: template
     id: knock_threshold
@@ -1292,6 +1432,43 @@ number:
         name: "Zone 3 Y2"
 
 switch:
+  # LEDs follow the room light (see auto_light)
+  - platform: template
+    id: auto_brightness
+    name: "Auto brightness"
+    icon: mdi:brightness-auto
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - script.execute: update_leds
+    on_turn_off:
+      - script.execute: update_leds
+  # Switch "Night mode" by the room light. Turn off if Home Assistant
+  # switches night mode, so the two don't fight.
+  - platform: template
+    id: auto_night
+    name: "Auto night mode"
+    icon: mdi:theme-light-dark
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_off:
+      - lambda: "id(auto_dark_since) = 0; id(auto_bright_since) = 0;"
+  # Idle effect only while the radar sees someone. Turn off without radar,
+  # otherwise the idle effect never shows.
+  - platform: template
+    id: idle_needs_presence
+    name: "Idle LEDs only when someone is here"
+    icon: mdi:account-eye
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - script.execute: update_leds
+    on_turn_off:
+      - script.execute: update_leds
+
   # Knock detection on/off: double knock = assistant, single knock = dismiss
   - platform: template
     id: knock_to_talk
