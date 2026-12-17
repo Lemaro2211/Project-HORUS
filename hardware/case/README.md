@@ -117,6 +117,10 @@ You only need these to edit the case. The print files in `3mf/` and `stl/` work 
 
 The mute switch uses a Cherry MX style hole: **14 x 14 mm**, in a plate about 1.5 mm thick. If your printer is tight, enlarge the hole by 0.1 mm. The switch should click into the plate without force.
 
+## Light sensor
+
+The board has a VEML3235SL ambient light sensor at the board edge. The current case has **no opening for it yet**. With the case closed, the sensor cannot see the room light, so auto brightness and auto night mode of the LED ring will not work properly. A light opening or light pipe will be added in the next case revision.
+
 ## Logo embossing
 
 The HORUS logo is available as filled vector shapes (SVG and DXF, 1 unit = 1 mm) so it can be embossed or engraved on the case. Use the filled version, not the outline one, otherwise the strokes have no area to extrude.
@@ -154,6 +158,7 @@ The case is fitted to the current board outline, including the notch at the top 
 ## To do
 
 - [ ] Design a keycap for the Cherry MX mute switch
+- [ ] Add an opening or light pipe for the VEML3235SL light sensor
 
 ## License
 
