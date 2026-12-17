@@ -39,6 +39,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Climate | BME280 at 0x76: temperature, humidity, pressure (every 30 s) |
 | CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. |
 | Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
+| Light | VEML3235SL at 0x10 (side-looking, at the board edge behind the case window): illuminance in lx every 15 s, automatic gain. Correct for the window with the `multiply` filter. |
 | Knock | LIS2DW12 at 0x18: double knock starts the assistant, single knock dismisses a timer, notification or answer. See [Knock detection](#knock-detection). |
 | LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED601) with ESPHome's `power_estimation`. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
@@ -199,7 +200,7 @@ These come from the netlist, not just the net names:
 - **Radar:** J501 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
 - **BME280:** SDO is tied to GND, so the address is 0x76.
 - **RMT:** the S3 has 8 RMT memory blocks, shared by the LED ring and the IR transmitter and receiver. The config sets `rmt_symbols` explicitly.
-- **I2C bus (IO8/IO9, 100 kHz):** LIS2DW12 0x18 (SA0 to GND), XMOS 0x42, SGP41 0x59, SCD41 0x62, BME280 0x76. No address conflicts.
+- **I2C bus (IO8/IO9, 100 kHz):** VEML3235SL 0x10, LIS2DW12 0x18 (SA0 to GND), XMOS 0x42, SGP41 0x59, SCD41 0x62, BME280 0x76. No address conflicts.
 - **Knock interrupt:** LIS2DW12 INT1 is wired to IO42 (`KNOCK_INT`), push-pull. The firmware does not use it, see [Knock detection](#knock-detection).
 - **Expansion header J203 (2x6):** IO1, IO11, IO40, IO41, IO47 and IO48 are free (the last five were the CC1101) and unused by the config.
 
@@ -226,7 +227,8 @@ If the XMOS firmware ends up with different rates or channel use, change `sample
 ## Open points to check on real hardware
 
 - **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N16R8** (16 MB flash, 8 MB octal PSRAM). The PSRAM is required for wake word plus media player.
-- **I2C addresses:** run an I2C scan on the first board (`scan: true` is on, the result is in the boot log). Expected: 0x18, 0x42, 0x59, 0x62, 0x76.
+- **I2C addresses:** run an I2C scan on the first board (`scan: true` is on, the result is in the boot log). Expected: 0x10, 0x18, 0x42, 0x59, 0x62, 0x76.
+- **Light sensor:** check that the LED ring doesn't shine into the VEML3235SL (compare Illuminance with the ring off and at full brightness), and set the `multiply` filter for the case window against a lux meter or phone app.
 - **Knock tuning:** the knock thresholds are educated guesses. Tune them with the case closed, see [Knock detection](#knock-detection).
 - **Wake word gain:** `wake_word_gain` is 4, like the Voice PE. Tune it once the XMOS output level is known.
 - **BME280 offset:** calibrate the temperature offset in the closed case.

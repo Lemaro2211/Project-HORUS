@@ -15,7 +15,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 | Name | Meaning | Hardware |
 |---|---|---|
 | **H**ears | Voice input | 2 microphones, XMOS XU316 |
-| **O**bserves | Presence, climate and air quality | HLK-LD2450 mmWave radar, BME280, SCD41 (CO2), SGP41 (VOC/NOx) |
+| **O**bserves | Presence, climate, air quality and light | HLK-LD2450 mmWave radar, BME280, SCD41 (CO2), SGP41 (VOC/NOx), VEML3235SL (light) |
 | **R**eacts | Light, sound and controls | ARGB LEDs, PCM5102A line-out, rotary encoder, mute button, knock sensor (LIS2DW12) |
 | **U**nderstands | Processing | ESP32-S3, Home Assistant, ESPHome |
 | **S**ignals | Talking to other devices | IR transmitter and receiver |
@@ -33,6 +33,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 - BME280 for temperature, humidity and air pressure (I2C, address 0x76)
 - SCD41 for CO2 (I2C, address 0x62)
 - SGP41 for VOC and NOx index (I2C, address 0x59), compensated with the BME280
+- VEML3235SL for ambient light (I2C, address 0x10), side-looking at the board edge
 - LIS2DW12 accelerometer for knock detection (I2C, address 0x18): a double knock starts the assistant, a single knock dismisses a timer, notification or answer
 
 ### Signals and control
@@ -156,6 +157,7 @@ There are also states for errors (blinking), timers, notifications, the volume b
 | Climate | Bosch BME280 | Temperature, humidity, pressure |
 | CO2 | Sensirion SCD41 | Photoacoustic CO2, I2C 0x62 |
 | Air quality | Sensirion SGP41 | VOC and NOx index, I2C 0x59 |
+| Light | Vishay VEML3235SL | Ambient light, side-looking, I2C 0x10 |
 | Knock | ST LIS2DW12 | Accelerometer with tap detection, I2C 0x18, INT1 on IO42 |
 | IR | VSMB10940 / TSOP75238 | Send and receive |
 

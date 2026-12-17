@@ -34,6 +34,7 @@ Firmware for the HORUS voice satellite. It has two parts:
 | Infrared receive | TSOP75238 | [`remote_receiver`](https://esphome.io/components/remote_receiver/) | Configured, untested |
 | CO2 | SCD41 | [`scd4x`](https://esphome.io/components/sensor/scd4x/) | Configured, untested |
 | VOC / NOx index | SGP41 | [`sgp4x`](https://esphome.io/components/sensor/sgp4x/) | Configured, untested |
+| Ambient light | VEML3235SL | [`veml3235`](https://esphome.io/components/sensor/veml3235/) | Configured, untested |
 | Knock detection | LIS2DW12 | [`lis2dw12`](https://esphome.io/components/sensor/lis2dw12/) (tap events) | Configured, untested |
 
 ## Pin map (ESP32-S3-WROOM-1)
@@ -72,7 +73,7 @@ The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the X
 
 | Net | GPIO | Connector | Notes |
 |---|---|---|---|
-| `I2C_SDA` | IO8 | J203 pin 4 | Shared I2C bus, 100 kHz: LIS2DW12 (0x18), XMOS (0x42), SGP41 (0x59), SCD41 (0x62), BME280 (0x76), expansion header. 4.7 kΩ pull-ups on the board. |
+| `I2C_SDA` | IO8 | J203 pin 4 | Shared I2C bus, 100 kHz: VEML3235SL (0x10), LIS2DW12 (0x18), XMOS (0x42), SGP41 (0x59), SCD41 (0x62), BME280 (0x76), expansion header. 4.7 kΩ pull-ups on the board. |
 | `I2C_SCL` | IO9 | J203 pin 5 | |
 | `RADAR_TX` | IO17 | J501 | UART to the LD2450 |
 | `RADAR_RX` | IO18 | J501 | UART from the LD2450 |

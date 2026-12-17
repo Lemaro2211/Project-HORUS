@@ -232,7 +232,8 @@ i2c:
   sda: GPIO8           # I2C_SDA, 4.7k pull-up R501
   scl: GPIO9           # I2C_SCL, 4.7k pull-up R502
   # Shared with the XMOS (0x42), BME280 (0x76), SCD41 (0x62), SGP41 (0x59),
-  # LIS2DW12 (0x18) and the expansion header J203. Keep it at 100 kHz.
+  # LIS2DW12 (0x18), VEML3235SL (0x10) and the expansion header J203.
+  # Keep it at 100 kHz.
   frequency: 100kHz
   scan: true
 
@@ -1064,6 +1065,21 @@ sensor:
     compensation:
       temperature_source: bme_temperature
       humidity_source: bme_humidity
+
+  # VEML3235SL (U405): side-looking ambient light sensor at the bottom board
+  # edge, looking out through the case window. Fixed address 0x10. Auto gain
+  # covers a dark bedroom up to about 18 klx. The window and the case let
+  # less light through: raise the multiply factor until the reading matches
+  # a reference lux meter (2.0 = half of the light gets through).
+  - platform: veml3235
+    id: illuminance
+    i2c_id: i2c_bus
+    address: 0x10
+    name: "Illuminance"
+    update_interval: 15s
+    auto_gain: true
+    filters:
+      - multiply: 1.0
 
   - platform: ld2450
     target_count:
