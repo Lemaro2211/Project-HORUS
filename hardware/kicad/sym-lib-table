@@ -2,4 +2,5 @@
 	(version 7)
 	(lib (name "xmos") (type "KiCad") (uri "${KIPRJMOD}/xmos.kicad_sym") (options "") (descr "XMOS-Blatt, Mute-Logik"))
 	(lib (name "KiCad") (type "Table") (uri "/usr/share/kicad/template/sym-lib-table") (options "") (descr ""))
+	(lib (name "EasyEDA") (type "KiCad") (uri "${KIPRJMOD}/EasyEDA.kicad_sym") (options "") (descr ""))
 )
