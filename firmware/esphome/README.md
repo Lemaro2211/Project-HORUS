@@ -36,10 +36,12 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
 | Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, acknowledge a notification, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
 | Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
-| Climate | BME280 at 0x76: temperature, humidity, pressure |
+| Climate | BME280 at 0x76: temperature, humidity, pressure (every 30 s) |
+| CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. |
+| Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
+| Knock | LIS2DW12 at 0x18: double knock starts the assistant, single knock dismisses a timer, notification or answer. See [Knock detection](#knock-detection). |
 | LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED601) with ESPHome's `power_estimation`. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
-| 433 MHz | CC1101 in ASK/OOK mode at 433.92 MHz, GDO0 = TX data, GDO2 = RX data. Received codes go to the log (raw), send with `esphome.horus_send_rf_raw`. |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
 | Diagnostics | Wi-Fi signal, restart button |
 
@@ -156,6 +158,35 @@ ESPHome's own `wled` effect only works with the Arduino framework, and HORUS nee
 - Not supported yet: WLED sync / notifier packets (protocol 0, colour and effect sync) and DDP. A WLED device sends its pixels to other devices with DDP (a "virtual" LED output), so mirroring a WLED device directly needs DDP support. Software that speaks the WLED UDP protocol (for example LedFx with a WLED/UDP device set to DRGB or DNRGB) works.
 - Setup: select the **WLED** effect, then point the sender at HORUS's IP address, port 21324, 16 LEDs.
 
+## Knock detection
+
+The LIS2DW12 accelerometer detects knocks on the case or on the table next to it.
+
+| Knock | What happens |
+|---|---|
+| Double knock | Starts the voice assistant, like the wake word (stops it if it is running). Not while muted or without Home Assistant. |
+| Single knock | Dismisses what is active, in this order: a ringing timer, a notification (counts as acknowledged), the assistant or an answer being played. If nothing is active, nothing happens. Music keeps playing. |
+
+A single knock is acted on about 0.7 s after the knock (the double window plus a little), so the first knock of a double knock doesn't also dismiss something.
+
+Every knock sends the Home Assistant event `esphome.horus_knock` with `knock: single` or `double` and `dismissed: timer`, `notification`, `assistant` or `none`. Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
+
+| Entity | Default | What it does |
+|---|---|---|
+| **Knock to talk** (switch) | on | Turns knock detection on or off (single and double) |
+| **Knock threshold** (number) | 562.5 mg | How hard a knock has to be when no audio plays. Lower = more sensitive. Steps of 62.5 mg. |
+| **Knock threshold during audio** (number) | 812.5 mg | Used instead while music or an announcement plays, so the speaker doesn't trigger knocks |
+| **Knock double window** (number) | 560 ms | Longest gap between the two knocks of a double knock (80 ms steps) |
+
+In addition, knocks are ignored for 1 s after audio starts playing.
+
+The defaults are a starting point, nothing has been tested on hardware yet. Tune them with the case closed:
+1. With no audio, knock on the case and on the table next to it. If knocks are missed, lower **Knock threshold**; if bumping or setting things down triggers it, raise it.
+2. Play music loud. If knocks show up in the log or as events without knocking, raise **Knock threshold during audio**.
+3. If double knocks are often seen as two single knocks, raise **Knock double window**.
+
+How it works: ESPHome's `lis2dw12` component sets up the chip's built-in tap detection (400 Hz, ±2 g, latched interrupts) and reads the tap flags over I2C every 50 ms, a 2-byte read that uses about 1 % of the bus. The script `knock_apply_settings` writes the threshold and window registers on top of that. The chip's INT1 pin is wired to IO42, but the component doesn't support an interrupt pin, so IO42 stays unused. If polling ever becomes a problem, a custom component could use it.
+
 ## Hardware details used by the config
 
 These come from the netlist, not just the net names:
@@ -167,7 +198,10 @@ These come from the netlist, not just the net names:
 - **IR receiver:** TSOP75238 output, active low.
 - **Radar:** J501 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
 - **BME280:** SDO is tied to GND, so the address is 0x76.
-- **RMT:** the S3 has 8 RMT memory blocks. The LED strip, two transmitters and two receivers share them, so the config sets `rmt_symbols` explicitly. Do not raise these without lowering another one.
+- **RMT:** the S3 has 8 RMT memory blocks, shared by the LED ring and the IR transmitter and receiver. The config sets `rmt_symbols` explicitly.
+- **I2C bus (IO8/IO9, 100 kHz):** LIS2DW12 0x18 (SA0 to GND), XMOS 0x42, SGP41 0x59, SCD41 0x62, BME280 0x76. No address conflicts.
+- **Knock interrupt:** LIS2DW12 INT1 is wired to IO42 (`KNOCK_INT`), push-pull. The firmware does not use it, see [Knock detection](#knock-detection).
+- **Expansion header J203 (2x6):** IO1, IO11, IO40, IO41, IO47 and IO48 are free (the last five were the CC1101) and unused by the config.
 
 ## I2S contract with the XMOS firmware
 
@@ -192,7 +226,7 @@ If the XMOS firmware ends up with different rates or channel use, change `sample
 ## Open points to check on real hardware
 
 - **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N16R8** (16 MB flash, 8 MB octal PSRAM). The PSRAM is required for wake word plus media player.
-- **Environmental sensor:** the video mentions a BME680 with air quality, but the schematic and this config use a **BME280** (no gas sensor). If the board gets a BME680, switch to the `bme68x_bsec2_i2c` platform.
+- **I2C addresses:** run an I2C scan on the first board (`scan: true` is on, the result is in the boot log). Expected: 0x18, 0x42, 0x59, 0x62, 0x76.
+- **Knock tuning:** the knock thresholds are educated guesses. Tune them with the case closed, see [Knock detection](#knock-detection).
 - **Wake word gain:** `wake_word_gain` is 4, like the Voice PE. Tune it once the XMOS output level is known.
 - **BME280 offset:** calibrate the temperature offset in the closed case.
-- **CC1101 receive settings:** `filter`, `idle` and `tolerance` on `rf_rx` are starting values for typical 433 MHz remotes.

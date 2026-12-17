@@ -32,7 +32,9 @@ Firmware for the HORUS voice satellite. It has two parts:
 | LEDs | ARGB strip, 5 V | [`esp32_rmt_led_strip`](https://esphome.io/components/light/esp32_rmt_led_strip/) | Configured, untested |
 | Infrared send | VSMB10940 | [`remote_transmitter`](https://esphome.io/components/remote_transmitter/) | Configured, untested |
 | Infrared receive | TSOP75238 | [`remote_receiver`](https://esphome.io/components/remote_receiver/) | Configured, untested |
-| 433 MHz radio | TI CC1101 | [`cc1101`](https://esphome.io/components/cc1101/), [`spi`](https://esphome.io/components/spi/) | Configured, untested |
+| CO2 | SCD41 | [`scd4x`](https://esphome.io/components/sensor/scd4x/) | Configured, untested |
+| VOC / NOx index | SGP41 | [`sgp4x`](https://esphome.io/components/sensor/sgp4x/) | Configured, untested |
+| Knock detection | LIS2DW12 | [`lis2dw12`](https://esphome.io/components/sensor/lis2dw12/) (tap events) | Configured, untested |
 
 ## Pin map (ESP32-S3-WROOM-1)
 
@@ -70,10 +72,11 @@ The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the X
 
 | Net | GPIO | Connector | Notes |
 |---|---|---|---|
-| `I2C_SDA` | IO8 | J203 pin 4 | Shared I2C bus: BME280 (address 0x76), XMOS, expansion header. 4.7 kΩ pull-ups on the board. |
+| `I2C_SDA` | IO8 | J203 pin 4 | Shared I2C bus, 100 kHz: LIS2DW12 (0x18), XMOS (0x42), SGP41 (0x59), SCD41 (0x62), BME280 (0x76), expansion header. 4.7 kΩ pull-ups on the board. |
 | `I2C_SCL` | IO9 | J203 pin 5 | |
 | `RADAR_TX` | IO17 | J501 | UART to the LD2450 |
 | `RADAR_RX` | IO18 | J501 | UART from the LD2450 |
+| `KNOCK_INT` | IO42 | | INT1 of the LIS2DW12. Wired, but not used by the firmware: ESPHome reads the tap flags over I2C. |
 
 ### Light and infrared
 
@@ -83,19 +86,6 @@ The PCM5102A gets its data line (`I2S_DAC_DIN`) and reset (`RST_DAC`) from the X
 | `IR_Send` | IO38 | | IR LED (VSMB10940) |
 | `IR_Receive` | IO39 | | IR receiver (TSOP75238) |
 
-### 433 MHz radio (CC1101)
-
-| Net | GPIO |
-|---|---|
-| `CC_SCK` | IO40 |
-| `CC_MOSI` | IO41 |
-| `CC_MISO` | IO42 |
-| `CC_CS` | IO47 |
-| `CC_GDO0` | IO48 |
-| `CC_GDO2` | IO11 |
-
-Check your local rules before transmitting. In the EU the allowed transmit power on 433 MHz is low.
-
 ### System and free pins
 
 | Net | GPIO | Connector | Notes |
@@ -104,6 +94,7 @@ Check your local rules before transmitting. In the EU the allowed transmit power
 | UART RX | IO44 | J201 | Flashing and logs |
 | `USB_D-` / `USB_D+` | IO19 / IO20 | J301 | USB-C |
 | `IO1` | IO1 | J203 pin 6 | Free GPIO on the expansion header |
+| `GPIO40`, `GPIO41`, `GPIO47`, `GPIO48`, `GPIO11` | IO40, IO41, IO47, IO48, IO11 | J203 pins 7–11 | Free GPIOs on the expansion header (formerly the CC1101) |
 | | IO0 | | Boot strapping pin |
 | — | IO3, IO35, IO36, IO37, IO45, IO46 | | Not connected |
 

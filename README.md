@@ -2,7 +2,7 @@
 
 **H**ears · **O**bserves · **R**eacts · **U**nderstands · **S**ignals
 
-An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 and an XMOS XU316 audio front end. One board per room, fully native ESPHome. It listens for a wake word, senses the room, talks back through a proper DAC, and can speak infrared and 433 MHz radio to the devices around it.
+An open-hardware voice satellite for Home Assistant, built around an ESP32-S3 and an XMOS XU316 audio front end. One board per room, fully native ESPHome. It listens for a wake word, senses the room, talks back through a proper DAC, and can speak infrared to the devices around it.
 
 <p align="center">
   <img src="docs/images/features/overview-board.jpg" alt="Project HORUS board, 3D render" width="760">
@@ -15,10 +15,10 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 | Name | Meaning | Hardware |
 |---|---|---|
 | **H**ears | Voice input | 2 microphones, XMOS XU316 |
-| **O**bserves | Presence and climate | HLK-LD2450 mmWave radar, BME280 |
-| **R**eacts | Light, sound and controls | ARGB LEDs, PCM5102A line-out, rotary encoder, mute button |
+| **O**bserves | Presence, climate and air quality | HLK-LD2450 mmWave radar, BME280, SCD41 (CO2), SGP41 (VOC/NOx) |
+| **R**eacts | Light, sound and controls | ARGB LEDs, PCM5102A line-out, rotary encoder, mute button, knock sensor (LIS2DW12) |
 | **U**nderstands | Processing | ESP32-S3, Home Assistant, ESPHome |
-| **S**ignals | Talking to other devices | IR transmitter and receiver, 433 MHz CC1101 radio |
+| **S**ignals | Talking to other devices | IR transmitter and receiver |
 
 ## Features
 
@@ -31,14 +31,16 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 ### Sensing
 - HLK-LD2450 mmWave radar with multi-target and zone tracking
 - BME280 for temperature, humidity and air pressure (I2C, address 0x76)
+- SCD41 for CO2 (I2C, address 0x62)
+- SGP41 for VOC and NOx index (I2C, address 0x59), compensated with the BME280
+- LIS2DW12 accelerometer for knock detection (I2C, address 0x18): a double knock starts the assistant, a single knock dismisses a timer, notification or answer
 
 ### Signals and control
-- **433 MHz radio (CC1101 transceiver) for sending and receiving**, with a U.FL connector for an external antenna
 - Infrared transmitter (VSMB10940) and receiver (TSOP75238) to learn and send remote-control codes
 - Addressable LEDs (ARGB header, 5 V, data on IO21, up to 1.5 A) with status display and several idle effects, some of them music reactive
 
 ### Board and expansion
-- 2x3 expansion header: GND, +3.3 V, +5 V, I2C (SDA/SCL) and one free GPIO
+- 2x6 expansion header: GND, +3.3 V, +5 V, I2C (SDA/SCL) and six free GPIOs (IO1, IO11, IO40, IO41, IO47, IO48)
 - UART header for flashing and logs, XMOS JTAG header (2x5)
 - USB-C power (fixed 5 V)
 - 4-layer board, 100 x 75 mm, black solder mask, mounting holes in all four corners
@@ -83,12 +85,6 @@ The ESP32-S3 detects the wake word itself. Speech recognition, intent and answer
 <img src="docs/images/features/infrared.gif" alt="HORUS learns an IR code and switches a TV" width="640">
 
 The TSOP75238 receiver learns the codes of your remote controls, and the VSMB10940 IR LED sends them again. Home Assistant can then switch a TV or an air conditioner without an extra device.
-
-### Signals: 433 MHz radio
-
-<img src="docs/images/features/radio-433.gif" alt="433 MHz radio with CC1101" width="640">
-
-The CC1101 sends and receives on 433 MHz, for radio sockets, remote controls and weather sensors that have no Wi-Fi. It works half-duplex.
 
 ### Music: line-out
 
@@ -156,9 +152,11 @@ There are also states for errors (blinking), timers, notifications, the volume b
 | Audio front end | XMOS XU316 | Voice processing for the mic array |
 | DAC | PCM5102A | Line-out on a 3.5 mm jack |
 | Power input | CH224A | USB-C, fixed 5 V |
-| Radio | TI CC1101 | 433 MHz, SPI, U.FL antenna |
 | Presence | HLK-LD2450 | mmWave, UART, powered from 5 V |
 | Climate | Bosch BME280 | Temperature, humidity, pressure |
+| CO2 | Sensirion SCD41 | Photoacoustic CO2, I2C 0x62 |
+| Air quality | Sensirion SGP41 | VOC and NOx index, I2C 0x59 |
+| Knock | ST LIS2DW12 | Accelerometer with tap detection, I2C 0x18, INT1 on IO42 |
 | IR | VSMB10940 / TSOP75238 | Send and receive |
 
 ## Connectors and pins
@@ -167,37 +165,21 @@ There are also states for errors (blinking), timers, notifications, the volume b
 |---|---|---|
 | J201 | UART | TX IO43, RX IO44, GND |
 | J202 | Rotary encoder (JST) | A IO5, B IO16, SW IO2, GND |
-| J203 | Expansion header 2x3 | 1 GND, 2 +3.3 V, 3 +5 V, 4 SDA IO8, 5 SCL IO9, 6 IO1 |
+| J203 | Expansion header 2x6 | 1 GND, 2 +3.3 V, 3 +5 V, 4 SDA IO8, 5 SCL IO9, 6 IO1, 7 IO40, 8 IO41, 9 IO47, 10 IO48, 11 IO11, 12 GND |
 | J301 | USB-C | Power |
-| J401 | U.FL | 433 MHz antenna |
 | J501 | Radar (LD2450) | +5 V, GND, RX IO18, TX IO17 |
 | J701 | 3.5 mm audio jack | Line-out |
 | J801 | XMOS JTAG | 2x5 header, see [Flashing the XMOS](#flashing-the-xmos-xu316) |
 | J802 | Mute | JST |
 | LED601 | ARGB LEDs | +5 V, DATA IO21, GND. 1.5 A max |
 
-Other GPIOs: IR LED IO38, IR receiver IO39. The same pin map is printed on the back of the board. The full pin map with all net names is in [`firmware/README.md`](firmware/README.md#pin-map-esp32-s3-wroom-1).
-
-## Radio (433 MHz)
-
-The board carries a TI CC1101 sub-GHz transceiver connected to the ESP32-S3 over SPI, with a matching network for the 433 MHz band and a U.FL connector (J401) for an external antenna.
-
-| Signal | GPIO |
-|---|---|
-| SCK | IO40 |
-| MOSI | IO41 |
-| MISO | IO42 |
-| CS | IO47 |
-| GDO0 | IO48 |
-| GDO2 | IO11 |
-
-It works half-duplex: it can send and receive, but not both at the same time. Typical uses are 433 MHz sockets, remote controls, weather sensors and similar devices. Check your local rules before transmitting (in the EU the allowed transmit power on 433 MHz is low, around 10 mW ERP). The radio is configured in the ESPHome file, but it has not been tested on hardware yet.
+Other GPIOs: IR LED IO38, IR receiver IO39, knock interrupt IO42. The same pin map is printed on the back of the board. The full pin map with all net names is in [`firmware/README.md`](firmware/README.md#pin-map-esp32-s3-wroom-1).
 
 ## Firmware
 
 The firmware has two parts, both described in [`firmware/README.md`](firmware/README.md):
 
-- **ESP32-S3:** an [ESPHome](https://esphome.io/) configuration ([`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml)) with wake word, voice assistant, media player, timers, presence radar, climate sensor, IR and 433 MHz radio.
+- **ESP32-S3:** an [ESPHome](https://esphome.io/) configuration ([`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml)) with wake word, voice assistant, media player, timers, presence radar, climate and air quality sensors, knock detection and IR.
 - **XMOS XU316:** firmware built on the Home Assistant Voice PE firmware, with HORUS board support ([`firmware/xmos/`](firmware/xmos/)).
 
 The LED ring shows what the assistant is doing (listening, thinking, replying, error, timers, no connection) and has idle effects: colour fade, breathing, rotating gradient, level meter, spectrum and a WLED receiver. The knob sets the volume and can also pick the colour of the volume bar.

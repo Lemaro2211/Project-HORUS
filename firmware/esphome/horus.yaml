@@ -34,6 +34,7 @@ esphome:
     - priority: -100
       then:
         - script.execute: update_leds
+        - script.execute: knock_apply_settings
 
 esp32:
   variant: esp32s3
@@ -112,17 +113,6 @@ api:
             transmitter_id: ir_tx
             code: !lambda "return code;"
             carrier_frequency: !lambda "return carrier_frequency;"
-    - action: send_rf_raw
-      variables:
-        code: int[]
-        repeats: int
-      then:
-        - remote_transmitter.transmit_raw:
-            transmitter_id: rf_tx
-            code: !lambda "return code;"
-            repeat:
-              times: !lambda "return repeats < 1 ? 1 : repeats;"
-              wait_time: 10ms
 
 ota:
   - platform: esphome
@@ -220,6 +210,16 @@ globals:
     type: int
     restore_value: false
     initial_value: "0"
+  # Knock detection: ignore knocks until this time (ms), set when audio starts
+  - id: knock_blank_until
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  # Audio was playing at the last knock_apply_settings run
+  - id: knock_audio_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
   # Home Assistant connected, updated by update_leds
   - id: ha_connected
     type: bool
@@ -231,14 +231,13 @@ i2c:
   id: i2c_bus
   sda: GPIO8           # I2C_SDA, 4.7k pull-up R501
   scl: GPIO9           # I2C_SCL, 4.7k pull-up R502
-  frequency: 100kHz    # shared with the XMOS and the expansion header J203
+  # Shared with the XMOS (0x42), BME280 (0x76), SCD41 (0x62), SGP41 (0x59),
+  # LIS2DW12 (0x18) and the expansion header J203. Keep it at 100 kHz.
+  frequency: 100kHz
   scan: true
 
-spi:
-  id: spi_bus
-  clk_pin: GPIO40      # CC_SCK
-  mosi_pin: GPIO41     # CC_MOSI
-  miso_pin: GPIO42     # CC_MISO
+# IO11, IO40, IO41, IO47 and IO48 are free on the expansion header J203
+# (pins 7-11), unused by default.
 
 uart:
   id: radar_uart
@@ -364,6 +363,8 @@ media_player:
                 id: media_mixer_input
                 decibel_reduction: 0
                 duration: 1.0s
+      # Higher knock threshold while audio plays, see knock_apply_settings
+      - script.execute: knock_apply_settings
 
 micro_wake_word:
   id: mww
@@ -509,6 +510,133 @@ script:
             const int snapped = ((cur + 4) / 8) * 8;  // nearest multiple of 8
             return ((snapped + steps * 8) % 256 + 256) % 256;
       - script.execute: color_pick_timeout
+
+  # ---- knock detection (LIS2DW12, see "accel" below)
+  # Writes the tap threshold and double-knock window to the accelerometer.
+  # While music or an announcement plays, "Knock threshold during audio" is
+  # used instead of "Knock threshold", and knocks are ignored for 1 s after
+  # audio starts, so the speaker itself does not trigger them.
+  - id: knock_apply_settings
+    mode: queued
+    then:
+      - lambda: |-
+          const auto st = id(horus_player).state;
+          const bool audio = st == media_player::MEDIA_PLAYER_STATE_PLAYING ||
+                             st == media_player::MEDIA_PLAYER_STATE_ANNOUNCING;
+          if (audio && !id(knock_audio_active))
+            id(knock_blank_until) = millis() + 1000;
+          id(knock_audio_active) = audio;
+          if (id(accel).is_failed())
+            return;
+          // Threshold in steps of 62.5 mg (range +-2 g), 1-31
+          const float mg = audio ? id(knock_threshold_audio).state : id(knock_threshold).state;
+          const uint8_t ths = (uint8_t) std::max<int>(1, std::min<int>(31, (int) roundf(mg / 62.5f)));
+          // Double-knock window (LATENCY) in steps of 32 / ODR = 80 ms at 400 Hz, 1-15
+          const uint8_t lat = (uint8_t) std::max<int>(1, std::min<int>(15, (int) roundf(id(knock_window).state / 80.0f)));
+          id(accel).write_byte(0x30, 0x20 | ths);              // TAP_THS_X: 6D 70 degrees, X threshold
+          id(accel).write_byte(0x31, ths);                     // TAP_THS_Y
+          id(accel).write_byte(0x32, 0xE0 | ths);              // TAP_THS_Z: tap on X, Y and Z
+          id(accel).write_byte(0x33, (lat << 4) | (1 << 2) | 2);  // INT_DUR: latency, QUIET=1, SHOCK=2
+
+  # A single knock is acted on only after the double-knock window, so the
+  # first knock of a double knock does not also dismiss something.
+  - id: knock_single_pending
+    mode: restart
+    then:
+      - delay: !lambda "return (uint32_t) id(knock_window).state + 150;"
+      - script.execute: knock_single
+
+  # Single knock: dismiss what is active. Nothing happens when nothing is.
+  - id: knock_single
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(knock_to_talk).state && millis() >= id(knock_blank_until);"
+          then:
+            - if:
+                condition:
+                  lambda: "return id(timer_ringing);"
+                then:
+                  - script.execute: stop_timer
+                  - script.execute:
+                      id: knock_event
+                      knock: "single"
+                      dismissed: "timer"
+                else:
+                  - if:
+                      condition:
+                        lambda: "return id(notify_active);"
+                      then:
+                        - script.execute:
+                            id: end_notification
+                            acknowledged: true
+                        - script.execute:
+                            id: knock_event
+                            knock: "single"
+                            dismissed: "notification"
+                      else:
+                        - if:
+                            condition:
+                              or:
+                                - voice_assistant.is_running:
+                                - media_player.is_announcing:
+                            then:
+                              - voice_assistant.stop:
+                              - media_player.stop:
+                                  id: horus_player
+                                  announcement: true
+                              - script.execute:
+                                  id: knock_event
+                                  knock: "single"
+                                  dismissed: "assistant"
+                            else:
+                              - script.execute:
+                                  id: knock_event
+                                  knock: "single"
+                                  dismissed: "none"
+
+  # Double knock: start the voice assistant, like the wake word
+  - id: knock_double
+    mode: single
+    then:
+      - script.stop: knock_single_pending
+      - if:
+          condition:
+            lambda: "return id(knock_to_talk).state && millis() >= id(knock_blank_until);"
+          then:
+            - script.execute:
+                id: knock_event
+                knock: "double"
+                dismissed: "none"
+            - if:
+                condition:
+                  and:
+                    - api.connected:
+                    - binary_sensor.is_off: mic_muted
+                then:
+                  - if:
+                      condition:
+                        voice_assistant.is_running:
+                      then:
+                        - voice_assistant.stop:
+                      else:
+                        - voice_assistant.start:
+
+  # Home Assistant event for automations. Needs "Allow the device to perform
+  # Home Assistant actions" in the ESPHome device options.
+  - id: knock_event
+    mode: queued
+    parameters:
+      knock: string
+      dismissed: string
+    then:
+      - homeassistant.event:
+          event: esphome.horus_knock
+          data:
+            device: ${name}
+            knock: !lambda "return knock;"
+            dismissed: !lambda "return dismissed;"
 
   # ---- notifications from Home Assistant (action notify_led)
   # Ends the notification after its duration. 0 = until the knob is pressed,
@@ -886,8 +1014,9 @@ sensor:
   - platform: bme280_i2c
     i2c_id: i2c_bus
     address: 0x76
-    update_interval: 60s
+    update_interval: 30s
     temperature:
+      id: bme_temperature
       name: "Temperature"
       oversampling: 4x
       # The board heats the sensor a bit. Calibrate against a reference
@@ -895,11 +1024,46 @@ sensor:
       filters:
         - offset: 0.0
     humidity:
+      id: bme_humidity
       name: "Humidity"
       oversampling: 4x
     pressure:
+      id: bme_pressure
       name: "Pressure"
       oversampling: 4x
+
+  # SCD41 (U502): CO2. Its own temperature and humidity are hidden by default,
+  # the sensor warms itself a little; the BME280 is the reference.
+  - platform: scd4x
+    i2c_id: i2c_bus
+    address: 0x62
+    update_interval: 60s
+    measurement_mode: periodic
+    automatic_self_calibration: true
+    # Pressure from the BME280 (hPa) for the CO2 compensation
+    ambient_pressure_compensation_source: bme_pressure
+    co2:
+      name: "CO2"
+    temperature:
+      name: "SCD41 temperature"
+      disabled_by_default: true
+    humidity:
+      name: "SCD41 humidity"
+      disabled_by_default: true
+
+  # SGP41 (U503): VOC and NOx index (100 / 1 = normal air). Compensated with
+  # the BME280 values, which are better than the SCD41's near the vents.
+  - platform: sgp4x
+    i2c_id: i2c_bus
+    address: 0x59
+    store_baseline: true
+    voc_index:
+      name: "VOC index"
+    nox_index:
+      name: "NOx index"
+    compensation:
+      temperature_source: bme_temperature
+      humidity_source: bme_humidity
 
   - platform: ld2450
     target_count:
@@ -958,6 +1122,51 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # Knock detection tuning, see the README. Steps of 62.5 mg (range +-2 g).
+  - platform: template
+    id: knock_threshold
+    name: "Knock threshold"
+    icon: mdi:gesture-tap
+    entity_category: config
+    unit_of_measurement: mg
+    min_value: 62.5
+    max_value: 1937.5
+    step: 62.5
+    initial_value: 562.5
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: knock_apply_settings
+  - platform: template
+    id: knock_threshold_audio
+    name: "Knock threshold during audio"
+    icon: mdi:gesture-tap
+    entity_category: config
+    unit_of_measurement: mg
+    min_value: 62.5
+    max_value: 1937.5
+    step: 62.5
+    initial_value: 812.5
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: knock_apply_settings
+  # Longest gap between the two knocks of a double knock
+  - platform: template
+    id: knock_window
+    name: "Knock double window"
+    icon: mdi:timer-outline
+    entity_category: config
+    unit_of_measurement: ms
+    min_value: 80
+    max_value: 1200
+    step: 80
+    initial_value: 560
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: knock_apply_settings
+
   # Colour of the "Solid" idle effect: hue 0-255 (20 = warm orange) and
   # saturation 0-255 (0 = white)
   - platform: template
@@ -1067,6 +1276,15 @@ number:
         name: "Zone 3 Y2"
 
 switch:
+  # Knock detection on/off: double knock = assistant, single knock = dismiss
+  - platform: template
+    id: knock_to_talk
+    name: "Knock to talk"
+    icon: mdi:gesture-tap
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
   # Night mode: switched by Home Assistant, e.g. with an automation at
   # bedtime. Dims everything to "Night brightness" and hides the idle effect.
   - platform: template
@@ -1135,8 +1353,8 @@ light:
     channel_colors: GRB
     default_transition_length: 0s
     restore_mode: ALWAYS_OFF
-    # The S3 has 8 RMT blocks of 48 symbols (4 TX, 4 RX) shared by the LED
-    # strip, both transmitters and both receivers - keep these budgets.
+    # The S3 has 8 RMT blocks of 48 symbols (4 TX, 4 RX), shared by the LED
+    # ring and the IR transmitter and receiver.
     rmt_symbols: 48
     # The LED connector LED601 is rated 1.5 A. ESPHome estimates the current
     # (about 20 mA per colour channel per LED) and dims the whole ring when
@@ -1300,6 +1518,25 @@ light:
 horus_wled:
   port: 21324
 
+# ============================================================ knock sensor
+# LIS2DW12 (U504), SA0 to GND = address 0x18. Its INT1 is wired to IO42
+# (KNOCK_INT), but ESPHome's component reads the latched tap flags over I2C
+# every 50 ms instead (a 2-byte read, about 1 % of the bus), so IO42 is not
+# used. Threshold and timing are set by knock_apply_settings.
+lis2dw12_i2c:
+  id: accel
+  i2c_id: i2c_bus
+  address: 0x18
+  range: 2G
+  output_data_rate: 400Hz   # tap detection works best at 400 Hz
+  power_mode: high_performance
+  low_noise: true
+  update_interval: never    # no acceleration sensors, only tap events
+  on_tap:
+    - script.execute: knock_single_pending
+  on_double_tap:
+    - script.execute: knock_double
+
 # ================================================================== infrared
 remote_transmitter:
   # VSMB10940 driven low-side by Q601 (BSS138), pin high = LED on
@@ -1307,16 +1544,6 @@ remote_transmitter:
     pin: GPIO38          # IR_Send
     carrier_duty_percent: 50%
     non_blocking: true
-
-  # CC1101 GDO0 = TX data in asynchronous ASK/OOK mode
-  - id: rf_tx
-    pin: GPIO48          # CC_GDO0
-    carrier_duty_percent: 100%
-    non_blocking: true
-    on_transmit:
-      - cc1101.begin_tx: cc1101_radio
-    on_complete:
-      - cc1101.begin_rx: cc1101_radio
 
 remote_receiver:
   # TSOP75238 (38 kHz), output active low
@@ -1330,23 +1557,3 @@ remote_receiver:
     tolerance: 25%
     rmt_symbols: 96
     dump: all
-
-  # CC1101 GDO2 = RX data in asynchronous ASK/OOK mode
-  - id: rf_rx
-    pin: GPIO11          # CC_GDO2
-    filter: 200us
-    idle: 4ms
-    tolerance: 50%
-    rmt_symbols: 96
-    dump: raw
-
-# ================================================================== 433 MHz
-# Check your local rules before transmitting. In the EU (SRD band 433.05 -
-# 434.79 MHz) the limit is 10 mW ERP.
-cc1101:
-  id: cc1101_radio
-  spi_id: spi_bus
-  cs_pin: GPIO47         # CC_CS
-  frequency: 433.92MHz
-  modulation_type: ASK/OOK
-  output_power: 10
