@@ -34,7 +34,7 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 - SCD41 for CO2 (I2C, address 0x62)
 - SGP41 for VOC and NOx index (I2C, address 0x59), compensated with the BME280
 - VEML3235SL for ambient light (I2C, address 0x10), side-looking at the board edge
-- LIS2DW12 accelerometer for knock detection (I2C, address 0x18): a double knock starts the assistant, a single knock dismisses a timer, notification or answer
+- LIS2DW12 accelerometer for knock detection (I2C, address 0x18): a single knock dismisses a timer, notification or answer, a double knock starts the assistant, three knocks turn on a small lamp, four switch the LED effect
 
 ### Signals and control
 - Infrared transmitter (VSMB10940) and receiver (TSOP75238) to learn and send remote-control codes
@@ -79,7 +79,7 @@ Turning the knob sets the volume and the LED ring shows it in percent for three 
 
 ### Reacts: knock
 
-Knock on the case or on the table next to it. A double knock starts the voice assistant, like the wake word. A single knock dismisses a running timer, a notification or an answer. The LIS2DW12 accelerometer detects the knocks itself and tells the ESP32-S3 over an interrupt on IO42, so the ESP32-S3 does not have to poll it.
+Knock on the case or on the table next to it. A single knock dismisses a running timer, a notification or an answer. A double knock starts the voice assistant, like the wake word. Three knocks turn the LED ring into a small warm white lamp, to see what's on the table. Four knocks switch the LED effect. The LIS2DW12 accelerometer detects the knocks itself; the ESP32-S3 reads its tap flags over I2C. Its interrupt line to IO42 is wired for later use.
 
 ### Understands: voice assistant
 
@@ -127,7 +127,7 @@ The PCM5102A DAC plays music on the 3.5 mm jack, for example to a soundbar. Musi
 
 ## LED ring effects
 
-The ring has 16 ARGB LEDs. A double click on the knob switches the idle effect, and the choice survives a reboot. The effects can also be set from Home Assistant (`LED effect`, brightness and night mode are entities). The GIFs show the effects as they look on the ring.
+The ring has 16 ARGB LEDs. A double click on the knob or four knocks switch the idle effect, and the choice survives a reboot. The effects can also be set from Home Assistant (`LED effect`, brightness and night mode are entities). The GIFs show the effects as they look on the ring.
 
 ### Idle effects
 
@@ -149,7 +149,7 @@ The ring has 16 ARGB LEDs. A double click on the knob switches the idle effect, 
 | Thinking | A small light runs back and forth. | <img src="docs/images/led/thinking.gif" width="140" alt="Thinking"> |
 | Replying | Faster pulse, 0.5 s per pulse. | <img src="docs/images/led/replying.gif" width="140" alt="Replying"> |
 
-The ring also adapts to the room. With the VEML3235SL light sensor it gets dimmer in a dark room, switches to night mode by itself after the room has been dark for 2 minutes, and shows the idle effect only while the radar sees someone. All three can be switched off in Home Assistant.
+The ring also adapts to the room. With the VEML3235SL light sensor it gets dimmer in a dark room, switches to night mode by itself after the room has been dark for 2 minutes, and shows the idle effect only while the radar sees someone. All three can be switched off in Home Assistant. Three knocks turn the ring into a warm white lamp, to see what's on the table; it turns itself off after 5 minutes.
 
 There are also states for errors (blinking), timers, notifications, the volume bar, colour picking and a lost connection. The ESPHome code for all of them is in [`firmware/esphome/horus.yaml`](firmware/esphome/horus.yaml). The ring is limited to 1.5 A in the firmware, so the connector is never overloaded.
 

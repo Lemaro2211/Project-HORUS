@@ -40,8 +40,8 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. |
 | Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
 | Light | VEML3235SL at 0x10 (side-looking, at the board edge behind the case window): illuminance in lx every 15 s, automatic gain. Correct for the window with the `multiply` filter. |
-| Knock | LIS2DW12 at 0x18: double knock starts the assistant, single knock dismisses a timer, notification or answer. See [Knock detection](#knock-detection). |
-| LEDs | Status display, notifications, night mode and idle effects, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED501) with ESPHome's `power_estimation`. |
+| Knock | LIS2DW12 at 0x18: 1 knock dismisses a timer, notification or answer, 2 = voice assistant, 3 = lamp, 4 = next LED effect. See [Knock detection](#knock-detection). |
+| LEDs | Status display, notifications, night mode, idle effects and a lamp, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED501) with ESPHome's `power_estimation`. |
 | Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
 | Diagnostics | Wi-Fi signal, restart button |
@@ -61,9 +61,11 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 | 7 | Volume changed | Volume bar for 3 s, in the **Volume color** |
 | 8 | Idle effect | Chosen with **LED effect**, also while music plays. Only while someone is in the room, see [Room light and presence](#room-light-and-presence). |
 
+The **lamp** (three knocks, see [Knock detection](#knock-detection)) shows over everything except the timer (2), the voice assistant (4) and notifications (5).
+
 Priorities 1–5 also end colour picking mode; the colour picked so far is kept. In [night mode](#night-mode) everything is dimmed, and [auto brightness](#room-light-and-presence) follows the room light.
 
-Idle effects, selected with the **LED effect** select in Home Assistant or by double clicking the knob. The choice survives a reboot. **LED effect brightness** sets their brightness.
+Idle effects, selected with the **LED effect** select in Home Assistant, by double clicking the knob or with four knocks. The choice survives a reboot. **LED effect brightness** sets their brightness.
 
 | Effect | What it does |
 |---|---|
@@ -183,26 +185,36 @@ The LIS2DW12 accelerometer detects knocks on the case or on the table next to it
 
 | Knock | What happens |
 |---|---|
-| Double knock | Starts the voice assistant, like the wake word (stops it if it is running). Not while muted or without Home Assistant. |
 | Single knock | Dismisses what is active, in this order: a ringing timer, a notification (counts as acknowledged), the assistant or an answer being played. If nothing is active, nothing happens. Music keeps playing. |
+| 2 knocks | Starts the voice assistant, like the wake word (stops it if it is running). Not while muted or without Home Assistant. |
+| 3 knocks | Lamp on or off: the ring lights up warm white, to see what's on the table. Turns itself off after **Lamp timeout**. |
+| 4 knocks | Next idle LED effect, like a double click on the knob. Turns the lamp off. |
+| 5 or more | Only the Home Assistant event |
 
-A single knock is acted on about 0.7 s after the knock (the double window plus a little), so the first knock of a double knock doesn't also dismiss something.
+HORUS acts about 0.7 s after the last knock (the double window plus a little), once it's clear no further knock follows. So a double knock doesn't also dismiss something, three knocks don't also start the assistant, and so on.
 
-Every knock sends the Home Assistant event `esphome.horus_knock` with `knock: single` or `double` and `dismissed: timer`, `notification`, `assistant` or `none`. Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
+The chip itself only detects single and double knocks; the firmware counts them up: a single tap counts one, a double tap counts its second knock. ESPHome ignores a single tap within 0.5 s of the previous one, but the chip pairs knocks 3 and 4 into another double tap, so 4 knocks still add up. Knock evenly and not too fast, about 3 knocks per second or slower; with very fast knocking, 3 can come out as 2. This needs testing on the real board.
+
+The lamp is a warm white ring at **Lamp brightness**. Night mode, auto brightness and presence don't change it. A ringing timer, the voice assistant and notifications still show over it. It's also a **Lamp** switch in Home Assistant.
+
+Every knock sends the Home Assistant event `esphome.horus_knock` with `knock` (`single`, `double`, `triple`, `quadruple` or the number of knocks) and `action`: what it did (`timer`, `notification`, `assistant`, `assistant_start`, `assistant_stop`, `lamp_on`, `lamp_off`, the new LED effect, or `none`). Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
 
 | Entity | Default | What it does |
 |---|---|---|
-| **Knock to talk** (switch) | on | Turns knock detection on or off (single and double) |
+| **Knock control** (switch) | on | Turns all knock actions on or off |
+| **Lamp** (switch) | off | The lamp, also toggled with three knocks |
+| **Lamp brightness** (number) | 60 % | Brightness of the lamp |
+| **Lamp timeout** (number) | 5 min | The lamp turns itself off after this, 0 = stays on |
 | **Knock threshold** (number) | 562.5 mg | How hard a knock has to be when no audio plays. Lower = more sensitive. Steps of 62.5 mg. |
 | **Knock threshold during audio** (number) | 812.5 mg | Used instead while music or an announcement plays, so the speaker doesn't trigger knocks |
-| **Knock double window** (number) | 560 ms | Longest gap between the two knocks of a double knock (80 ms steps) |
+| **Knock double window** (number) | 560 ms | Longest gap between two knocks in a row (80 ms steps) |
 
 In addition, knocks are ignored for 1 s after audio starts playing.
 
 The defaults are a starting point, nothing has been tested on hardware yet. Tune them with the case closed:
 1. With no audio, knock on the case and on the table next to it. If knocks are missed, lower **Knock threshold**; if bumping or setting things down triggers it, raise it.
 2. Play music loud. If knocks show up in the log or as events without knocking, raise **Knock threshold during audio**.
-3. If double knocks are often seen as two single knocks, raise **Knock double window**.
+3. If double knocks are often seen as two single knocks, raise **Knock double window**. If 3 or 4 knocks come out as fewer, knock a little slower.
 
 How it works: ESPHome's `lis2dw12` component sets up the chip's built-in tap detection (400 Hz, ±2 g, latched interrupts) and reads the tap flags over I2C every 50 ms, a 2-byte read that uses about 1 % of the bus. The script `knock_apply_settings` writes the threshold and window registers on top of that. The chip's INT1 pin is wired to IO42, but the component doesn't support an interrupt pin, so IO42 stays unused. If polling ever becomes a problem, a custom component could use it.
 

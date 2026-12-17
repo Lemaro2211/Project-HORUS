@@ -215,6 +215,16 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: "0"
+  # Knocks counted by the accelerometer events, evaluated by knock_resolve
+  - id: knock_count
+    type: int
+    restore_value: false
+    initial_value: "0"
+  # millis() of the last single tap event, to not count a knock twice
+  - id: knock_last_tap_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
   # Audio was playing at the last knock_apply_settings run
   - id: knock_audio_active
     type: bool
@@ -602,13 +612,30 @@ script:
           id(accel).write_byte(0x32, 0xE0 | ths);              // TAP_THS_Z: tap on X, Y and Z
           id(accel).write_byte(0x33, (lat << 4) | (1 << 2) | 2);  // INT_DUR: latency, QUIET=1, SHOCK=2
 
-  # A single knock is acted on only after the double-knock window, so the
-  # first knock of a double knock does not also dismiss something.
-  - id: knock_single_pending
+  # Knocks are counted (the chip only reports single and double taps, see
+  # on_tap / on_double_tap of "accel") and acted on once no knock has come
+  # for the double-knock window, so a double knock doesn't also run the
+  # single knock action, a triple knock not the double knock one, and so on.
+  # 1 = dismiss, 2 = assistant, 3 = lamp, 4 = next LED effect,
+  # 5 or more only send the Home Assistant event.
+  - id: knock_resolve
     mode: restart
     then:
       - delay: !lambda "return (uint32_t) id(knock_window).state + 150;"
-      - script.execute: knock_single
+      - lambda: |-
+          const int n = id(knock_count);
+          id(knock_count) = 0;
+          if (n == 1) {
+            id(knock_single).execute();
+          } else if (n == 2) {
+            id(knock_double).execute();
+          } else if (n == 3) {
+            id(knock_triple).execute();
+          } else if (n == 4) {
+            id(knock_quadruple).execute();
+          } else if (n > 4 && id(knock_to_talk).state && millis() >= id(knock_blank_until)) {
+            id(knock_event).execute(std::to_string(n), std::string("none"));
+          }
 
   # Single knock: dismiss what is active. Nothing happens when nothing is.
   - id: knock_single
@@ -626,7 +653,7 @@ script:
                   - script.execute:
                       id: knock_event
                       knock: "single"
-                      dismissed: "timer"
+                      action: "timer"
                 else:
                   - if:
                       condition:
@@ -638,7 +665,7 @@ script:
                         - script.execute:
                             id: knock_event
                             knock: "single"
-                            dismissed: "notification"
+                            action: "notification"
                       else:
                         - if:
                             condition:
@@ -653,26 +680,22 @@ script:
                               - script.execute:
                                   id: knock_event
                                   knock: "single"
-                                  dismissed: "assistant"
+                                  action: "assistant"
                             else:
                               - script.execute:
                                   id: knock_event
                                   knock: "single"
-                                  dismissed: "none"
+                                  action: "none"
 
-  # Double knock: start the voice assistant, like the wake word
+  # Double knock: start the voice assistant, like the wake word (stop it
+  # if it is running). Not while muted or without Home Assistant.
   - id: knock_double
     mode: single
     then:
-      - script.stop: knock_single_pending
       - if:
           condition:
             lambda: "return id(knock_to_talk).state && millis() >= id(knock_blank_until);"
           then:
-            - script.execute:
-                id: knock_event
-                knock: "double"
-                dismissed: "none"
             - if:
                 condition:
                   and:
@@ -684,8 +707,66 @@ script:
                         voice_assistant.is_running:
                       then:
                         - voice_assistant.stop:
+                        - script.execute:
+                            id: knock_event
+                            knock: "double"
+                            action: "assistant_stop"
                       else:
                         - voice_assistant.start:
+                        - script.execute:
+                            id: knock_event
+                            knock: "double"
+                            action: "assistant_start"
+                else:
+                  - script.execute:
+                      id: knock_event
+                      knock: "double"
+                      action: "none"
+
+  # Triple knock: lamp on / off (warm white, to see what's on the table)
+  - id: knock_triple
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(knock_to_talk).state && millis() >= id(knock_blank_until);"
+          then:
+            - switch.toggle: lamp
+            - script.execute:
+                id: knock_event
+                knock: "triple"
+                action: !lambda 'return std::string(id(lamp).state ? "lamp_on" : "lamp_off");'
+
+  # Four knocks: next idle LED effect (like a double click on the knob).
+  # Turns the lamp off, so the new effect is visible.
+  - id: knock_quadruple
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(knock_to_talk).state && millis() >= id(knock_blank_until);"
+          then:
+            - switch.turn_off: lamp
+            - select.next:
+                id: led_effect
+                cycle: true
+            - script.execute:
+                id: knock_event
+                knock: "quadruple"
+                action: !lambda |-
+                  const auto option = id(led_effect).current_option();
+                  return option.empty() ? std::string("none") : std::string(option.c_str(), option.size());
+
+  # Turns the lamp off after "Lamp timeout" (0 = stays on)
+  - id: lamp_timeout
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(lamp_minutes).state > 0;"
+          then:
+            - delay: !lambda "return (uint32_t) (id(lamp_minutes).state * 60000.0f);"
+            - switch.turn_off: lamp
 
   # Home Assistant event for automations. Needs "Allow the device to perform
   # Home Assistant actions" in the ESPHome device options.
@@ -693,14 +774,14 @@ script:
     mode: queued
     parameters:
       knock: string
-      dismissed: string
+      action: string
     then:
       - homeassistant.event:
           event: esphome.horus_knock
           data:
             device: ${name}
             knock: !lambda "return knock;"
-            dismissed: !lambda "return dismissed;"
+            action: !lambda "return action;"
 
   # ---- notifications from Home Assistant (action notify_led)
   # Ends the notification after its duration. 0 = until the knob is pressed,
@@ -791,6 +872,9 @@ script:
   #   7. volume just changed    volume bar for 3 s
   #   8. idle effect            chosen with "LED effect" (also during music)
   # Anything in 1-5 ends colour picking mode (the colour is kept).
+  # The lamp (triple knock) comes before everything except the timer, the
+  # voice assistant and notifications, and ignores night mode, auto
+  # brightness and presence: it has its own "Lamp brightness".
   # The idle effect (8) only shows while the radar sees someone, if "Idle LEDs
   # only when someone is here" is on. 1-7 always show.
   # Auto brightness scales everything with the room light (see auto_light).
@@ -812,8 +896,15 @@ script:
             id(picking_color) = false;
             id(color_pick_timeout).stop();
           }
-          const bool night = id(night_mode).state;
           auto call = id(leds).turn_on();
+          if (id(lamp).state && !id(timer_ringing) && id(va_phase) == 0 && !id(notify_active)) {
+            call.set_effect("None");
+            call.set_rgb(1.0f, 0.65f, 0.3f);  // warm white
+            call.set_brightness(id(lamp_brightness).state / 100.0f);
+            call.perform();
+            return;
+          }
+          const bool night = id(night_mode).state;
           float brightness = 1.0f;
           bool attention = false;  // never fully dark, also at night
           bool idle = false;
@@ -1217,6 +1308,40 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # ---- lamp (triple knock)
+  - platform: template
+    id: lamp_brightness
+    name: "Lamp brightness"
+    icon: mdi:lamp
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 5
+    max_value: 100
+    step: 5
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: update_leds
+  # Minutes until the lamp turns itself off, 0 = stays on
+  - platform: template
+    id: lamp_minutes
+    name: "Lamp timeout"
+    icon: mdi:timer-outline
+    entity_category: config
+    unit_of_measurement: "min"
+    min_value: 0
+    max_value: 120
+    step: 1
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    on_value:
+      - if:
+          condition:
+            switch.is_on: lamp
+          then:
+            - script.execute: lamp_timeout
   # ---- auto brightness and auto night mode (see auto_light)
   # LED brightness in a dark room, in % of normal
   - platform: template
@@ -1432,6 +1557,21 @@ number:
         name: "Zone 3 Y2"
 
 switch:
+  # Lamp: warm white ring, toggled with a triple knock. Turns itself off
+  # after "Lamp timeout".
+  - platform: template
+    id: lamp
+    name: "Lamp"
+    icon: mdi:lamp
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - script.execute: lamp_timeout
+      - script.execute: update_leds
+    on_turn_off:
+      - script.stop: lamp_timeout
+      - script.execute: update_leds
+
   # LEDs follow the room light (see auto_light)
   - platform: template
     id: auto_brightness
@@ -1469,10 +1609,11 @@ switch:
     on_turn_off:
       - script.execute: update_leds
 
-  # Knock detection on/off: double knock = assistant, single knock = dismiss
+  # Knock control on/off: 1 knock = dismiss, 2 = assistant, 3 = lamp,
+  # 4 = next LED effect
   - platform: template
     id: knock_to_talk
-    name: "Knock to talk"
+    name: "Knock control"
     icon: mdi:gesture-tap
     entity_category: config
     optimistic: true
@@ -1725,10 +1866,24 @@ lis2dw12_i2c:
   power_mode: high_performance
   low_noise: true
   update_interval: never    # no acceleration sensors, only tap events
+  # Counting knocks: every single tap counts one. A double tap counts its
+  # second knock, unless that knock was already reported as a single tap in
+  # the same read (the component checks single before double). ESPHome
+  # drops a single tap within 0.5 s of the previous one, but the chip pairs
+  # knocks 3 and 4 into another double tap, so 4 knocks still add up.
   on_tap:
-    - script.execute: knock_single_pending
+    - lambda: |-
+        id(knock_count) += 1;
+        id(knock_last_tap_ms) = millis();
+    - script.execute: knock_resolve
   on_double_tap:
-    - script.execute: knock_double
+    - lambda: |-
+        if (millis() - id(knock_last_tap_ms) > 30) {
+          id(knock_count) = std::max(id(knock_count) + 1, 2);
+        } else {
+          id(knock_count) = std::max(id(knock_count), 2);
+        }
+    - script.execute: knock_resolve
 
 # ================================================================== infrared
 remote_transmitter:
