@@ -97,6 +97,7 @@ Things to keep in mind:
 - **Wall in front of the radar:** The case wall in front of the module is about **1.4 mm** thick. At this thickness the radar sees through it with almost no loss. Keep the wall flat and the same thickness over the whole antenna area, with no ribs, screw heads or logo embossing in front of it.
 - **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
 - **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
+- **Updated adapter:** Added ventilation holes.
 - **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
 - **Connection:** The radar plugs into J401 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
