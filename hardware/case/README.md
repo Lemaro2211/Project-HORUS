@@ -119,7 +119,11 @@ The mute switch uses a Cherry MX style hole: **14 x 14 mm**, in a plate about 1.
 
 ## Light sensor
 
-The board has a VEML3235SL ambient light sensor at the board edge. The current case has **no opening for it yet**. With the case closed, the sensor cannot see the room light, so auto brightness and auto night mode of the LED ring will not work properly. A light opening or light pipe will be added in the next case revision.
+The VEML3235SL ambient light sensor sits at the bottom edge of the board, 15 mm from the left board edge (measured to the left edge of the part, board position X 118.25 mm, Y 115.25 mm in KiCad). It is a side-view part: it looks out sideways over the board edge, not up. The part is about 2.95 x 1.5 x 1.5 mm.
+
+The case has an opening in front of the sensor, so it sees the room light with the case closed. The auto brightness and auto night mode of the LED ring depend on it. Keep the opening clear: do not cover it with a label or a coat of paint, and do not fill it with a light pipe that is dark or tinted.
+
+If the readings look too dark with the case closed, raise the `multiply` factor of the Illuminance sensor in the firmware until it matches a lux meter.
 
 ## Logo embossing
 
@@ -158,7 +162,6 @@ The case is fitted to the current board outline, including the notch at the top 
 ## To do
 
 - [ ] Design a keycap for the Cherry MX mute switch
-- [ ] Add an opening or light pipe for the VEML3235SL light sensor
 
 ## License
 
