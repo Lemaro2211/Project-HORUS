@@ -35,7 +35,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Audio output | `i2s_audio` speaker on I2S bus 1 → `mixer` → two `resampler`s → `speaker` media player with separate announcement and media pipelines |
 | Mic mute | IO4 reads the hardware mute flip-flop. Muting stops the wake word and the assistant and turns the LEDs red. |
 | Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, acknowledge a notification, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
-| Presence | LD2450: presence, moving/still target, target counts, per-target X/Y/distance (disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
+| Presence | LD2450: presence, moving/still target, target counts, per-target X/Y (distance disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
 | Climate | BME280 at 0x76: temperature, humidity, pressure (every 30 s) |
 | CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. |
 | Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
@@ -64,6 +64,13 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 The **lamp** (three knocks, see [Knock detection](#knock-detection)) shows over everything except the timer (2), the voice assistant (4) and notifications (5).
 
 Priorities 1–5 also end colour picking mode; the colour picked so far is kept. In [night mode](#night-mode) everything is dimmed, and [auto brightness](#room-light-and-presence) follows the room light.
+
+Two text sensors tell Home Assistant what the ring shows, for dashboards such as the HORUS card:
+
+| Entity | Values |
+|---|---|
+| **LED state** | `off`, `idle`, `lamp`, `muted`, `timer`, `no_connection`, `listening`, `thinking`, `replying`, `error`, `notification`, `color_picking`, `volume` |
+| **LED color** | Main colour as `#rrggbb`, for example the notification colour. Empty when the colour changes along the ring (rainbow, music effects, WLED, colour picking). |
 
 Idle effects, selected with the **LED effect** select in Home Assistant, by double clicking the knob or with four knocks. The choice survives a reboot. **LED effect brightness** sets their brightness.
 
@@ -198,6 +205,8 @@ The chip itself only detects single and double knocks; the firmware counts them 
 The lamp is a warm white ring at **Lamp brightness**. Night mode, auto brightness and presence don't change it. A ringing timer, the voice assistant and notifications still show over it. It's also a **Lamp** switch in Home Assistant.
 
 Every knock sends the Home Assistant event `esphome.horus_knock` with `knock` (`single`, `double`, `triple`, `quadruple` or the number of knocks) and `action`: what it did (`timer`, `notification`, `assistant`, `assistant_start`, `assistant_stop`, `lamp_on`, `lamp_off`, the new LED effect, or `none`). Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
+
+Independent of that setting, every knock also triggers the event entity **Knock** (`event.horus_knock`). Its state is the time of the last knock and its `event_type` attribute how often was knocked: `single`, `double`, `triple`, `quadruple` or `multi` (5 or more). Unlike the event, it shows up in the history.
 
 | Entity | Default | What it does |
 |---|---|---|

@@ -776,6 +776,13 @@ script:
       knock: string
       action: string
     then:
+      - event.trigger:
+          id: knock_entity
+          # 5 and more knocks arrive as a number
+          event_type: !lambda |-
+            if (knock == "single" || knock == "double" || knock == "triple" || knock == "quadruple")
+              return knock;
+            return std::string("multi");
       - homeassistant.event:
           event: esphome.horus_knock
           data:
@@ -897,7 +904,26 @@ script:
             id(color_pick_timeout).stop();
           }
           auto call = id(leds).turn_on();
+          // "LED state" and "LED color" tell Home Assistant (HORUS card) what
+          // the ring shows. Only published when they change.
+          auto publish = [](const std::string &state, const std::string &color) {
+            if (id(led_state).state != state) id(led_state).publish_state(state);
+            if (id(led_color).state != color) id(led_color).publish_state(color);
+          };
+          auto hex = [](float r, float g, float b) {
+            char buf[8];
+            snprintf(buf, sizeof(buf), "#%02x%02x%02x", (int) (r * 255.0f + 0.5f),
+                     (int) (g * 255.0f + 0.5f), (int) (b * 255.0f + 0.5f));
+            return std::string(buf);
+          };
+          auto hsv_hex = [](int hue, int saturation) {
+            const Color c = ESPHSVColor((uint8_t) hue, (uint8_t) saturation, 255).to_rgb();
+            char buf[8];
+            snprintf(buf, sizeof(buf), "#%02x%02x%02x", c.r, c.g, c.b);
+            return std::string(buf);
+          };
           if (id(lamp).state && !id(timer_ringing) && id(va_phase) == 0 && !id(notify_active)) {
+            publish("lamp", hex(1.0f, 0.65f, 0.3f));
             call.set_effect("None");
             call.set_rgb(1.0f, 0.65f, 0.3f);  // warm white
             call.set_brightness(id(lamp_brightness).state / 100.0f);
@@ -909,51 +935,61 @@ script:
           bool attention = false;  // never fully dark, also at night
           bool idle = false;
           if (id(mic_muted).state) {
+            publish("muted", hex(1.0f, 0.0f, 0.0f));
             call.set_effect("None");
             call.set_rgb(1.0f, 0.0f, 0.0f);
             brightness = 0.3f;
           } else if (id(timer_ringing)) {
+            publish("timer", hex(1.0f, 0.45f, 0.0f));
             call.set_effect("Timer");
             call.set_rgb(1.0f, 0.45f, 0.0f);
             brightness = 0.9f;
             attention = true;
           } else if (!id(ha_connected)) {
+            publish("no_connection", hex(1.0f, 0.45f, 0.0f));
             call.set_effect("No connection");
             call.set_rgb(1.0f, 0.45f, 0.0f);
             brightness = 0.3f;
           } else if (id(va_phase) != 0) {
             switch (id(va_phase)) {
               case 1: case 2:
+                publish("listening", hex(0.0f, 0.4f, 1.0f));
                 call.set_rgb(0.0f, 0.4f, 1.0f);
                 call.set_effect("Listening");
                 brightness = 0.8f;
                 break;
               case 3:
+                publish("thinking", hex(0.0f, 0.4f, 1.0f));
                 call.set_rgb(0.0f, 0.4f, 1.0f);
                 call.set_effect("Thinking");
                 brightness = 0.8f;
                 break;
               case 4:
+                publish("replying", hex(0.0f, 1.0f, 0.6f));
                 call.set_rgb(0.0f, 1.0f, 0.6f);
                 call.set_effect("Replying");
                 brightness = 0.9f;
                 break;
               default:
+                publish("error", hex(1.0f, 0.0f, 0.0f));
                 call.set_rgb(1.0f, 0.0f, 0.0f);
                 call.set_effect("Error");
                 brightness = 0.8f;
                 break;
             }
           } else if (id(notify_active)) {
+            publish("notification", hsv_hex(id(notify_hue), id(notify_saturation)));
             call.set_effect("Notification");
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = 0.8f;
             attention = true;
           } else if (id(picking_color)) {
+            publish("color_picking", "");
             call.set_effect("Color picker");
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = 0.6f;
           } else if (id(showing_volume)) {
+            publish("volume", hsv_hex((int) id(volume_color).state, 255));
             call.set_effect("Volume");
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = 0.6f;
@@ -961,9 +997,11 @@ script:
             const auto effect = id(led_effect).current_option();
             const bool nobody = id(idle_needs_presence).state && !id(presence).state;
             if (effect == "Off" || nobody || (night && !id(night_idle_effects).state)) {
+              publish("off", "");
               id(leds).turn_off().perform();
               return;
             }
+            publish("idle", effect == "Solid" ? hsv_hex((int) id(solid_color).state, (int) id(solid_saturation).state) : std::string(""));
             call.set_effect(effect.c_str());
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = id(led_effect_brightness).state / 100.0f;
@@ -1267,33 +1305,30 @@ sensor:
     zone_3:
       target_count:
         name: "Zone 3 people"
+    # X/Y of the three targets are enabled for the HORUS card (radar view).
+    # They update about once a second; exclude them from the recorder if
+    # the history isn't needed.
     target_1:
       x:
         name: "Target 1 X"
-        disabled_by_default: true
       y:
         name: "Target 1 Y"
-        disabled_by_default: true
       distance:
         name: "Target 1 distance"
         disabled_by_default: true
     target_2:
       x:
         name: "Target 2 X"
-        disabled_by_default: true
       y:
         name: "Target 2 Y"
-        disabled_by_default: true
       distance:
         name: "Target 2 distance"
         disabled_by_default: true
     target_3:
       x:
         name: "Target 3 X"
-        disabled_by_default: true
       y:
         name: "Target 3 Y"
-        disabled_by_default: true
       distance:
         name: "Target 3 distance"
         disabled_by_default: true
@@ -1670,7 +1705,36 @@ select:
     zone_type:
       name: "Radar zone mode"
 
+# Knock as an entity, so Home Assistant keeps it in the history (the
+# esphome.horus_knock event only arrives with "Allow the device to perform
+# Home Assistant actions" enabled). event_type = how often was knocked.
+event:
+  - platform: template
+    id: knock_entity
+    name: "Knock"
+    icon: mdi:gesture-tap
+    event_types:
+      - single
+      - double
+      - triple
+      - quadruple
+      - multi
+
 text_sensor:
+  # What the LED ring shows, set by update_leds: off, idle, lamp, muted,
+  # timer, no_connection, listening, thinking, replying, error,
+  # notification, color_picking, volume
+  - platform: template
+    id: led_state
+    name: "LED state"
+    icon: mdi:led-on
+  # Its main colour as #rrggbb, empty when it changes along the ring
+  # (rainbow, music effects, WLED)
+  - platform: template
+    id: led_color
+    name: "LED color"
+    icon: mdi:palette
+
   - platform: ld2450
     version:
       name: "Radar firmware"
