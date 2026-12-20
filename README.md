@@ -20,6 +20,10 @@ HORUS is a small, self-contained room node. The two microphones feed an XMOS XU3
 | **U**nderstands | Processing | ESP32-S3, Home Assistant, ESPHome |
 | **S**ignals | Talking to other devices | IR transmitter and receiver |
 
+## Dashboard card (planned)
+
+A custom Home Assistant dashboard card for HORUS is in development in its own repository, [`Lemaro2211/horus-card`](https://github.com/Lemaro2211/horus-card). It will be installable through HACS. The card is planned to show the LED ring state, the sensor values and graphs, presence and media control, and to let you draw and edit the radar zones. It follows the light and dark mode of your Home Assistant theme. The card is not released yet.
+
 ## Features
 
 ### Voice and audio
