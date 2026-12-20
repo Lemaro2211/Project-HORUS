@@ -113,6 +113,66 @@ api:
             transmitter_id: ir_tx
             code: !lambda "return code;"
             carrier_frequency: !lambda "return carrier_frequency;"
+    # One action per protocol that IR learn mode reports. Values that can be
+    # larger than 31 bits are passed as hex strings ("0xE0E040BF").
+    - action: send_ir_samsung
+      variables:
+        data: string
+        nbits: int
+      then:
+        - remote_transmitter.transmit_samsung:
+            transmitter_id: ir_tx
+            data: !lambda "return strtoull(data.c_str(), nullptr, 0);"
+            nbits: !lambda "return nbits;"
+    - action: send_ir_sony
+      variables:
+        data: string
+        nbits: int
+      then:
+        - remote_transmitter.transmit_sony:
+            transmitter_id: ir_tx
+            data: !lambda "return strtoul(data.c_str(), nullptr, 0);"
+            nbits: !lambda "return nbits;"
+    - action: send_ir_rc5
+      variables:
+        address: int
+        command: int
+      then:
+        - remote_transmitter.transmit_rc5:
+            transmitter_id: ir_tx
+            address: !lambda "return address;"
+            command: !lambda "return command;"
+    - action: send_ir_rc6
+      variables:
+        address: int
+        command: int
+      then:
+        - remote_transmitter.transmit_rc6:
+            transmitter_id: ir_tx
+            address: !lambda "return address;"
+            command: !lambda "return command;"
+    - action: send_ir_lg
+      variables:
+        data: string
+        nbits: int
+      then:
+        - remote_transmitter.transmit_lg:
+            transmitter_id: ir_tx
+            data: !lambda "return strtoul(data.c_str(), nullptr, 0);"
+            nbits: !lambda "return nbits;"
+    - action: send_ir_panasonic
+      variables:
+        address: int
+        command: string
+        nbits: int
+        address_2: int
+      then:
+        - remote_transmitter.transmit_panasonic:
+            transmitter_id: ir_tx
+            address: !lambda "return address;"
+            command: !lambda "return strtoul(command.c_str(), nullptr, 0);"
+            nbits: !lambda "return nbits;"
+            address_2: !lambda "return address_2;"
 
 ota:
   - platform: esphome
@@ -160,6 +220,16 @@ voice_kit:
 
 # ============================================================== global state
 globals:
+  # ---- IR learn mode (see ir_report)
+  # millis() of the last reported IR code, to skip repeats while a button is held
+  - id: ir_last_report_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  # The last raw frame, reported by ir_raw_check if no protocol decoded it
+  - id: ir_raw_frame
+    type: std::vector<int32_t>
+    restore_value: false
   # What the voice assistant is doing, drives the LEDs.
   # 0 idle, 1 waiting for command, 2 listening, 3 thinking, 4 replying, 5 error
   - id: va_phase
@@ -767,6 +837,79 @@ script:
           then:
             - delay: !lambda "return (uint32_t) (id(lamp_minutes).state * 60000.0f);"
             - switch.turn_off: lamp
+
+  # ---- IR learn mode
+  # Reports a received IR code while "IR learn mode" is on: "Last IR code"
+  # (short summary) and the Home Assistant event esphome.horus_ir_received
+  # with all values. Numbers are hex strings, raw is the timings in µs
+  # (+ = IR on, - = off) separated by commas. The event needs "Allow the
+  # device to perform Home Assistant actions" in the ESPHome device options.
+  # Repeats of the same button within 0.5 s are skipped.
+  - id: ir_report
+    mode: queued
+    max_runs: 4
+    parameters:
+      protocol: string
+      summary: string
+      address: string
+      command: string
+      data: string
+      nbits: int
+      address_2: string
+      raw: string
+    then:
+      - if:
+          condition:
+            lambda: |-
+              const uint32_t now = millis();
+              const bool repeat = summary == id(ir_last_code).state && now - id(ir_last_report_ms) < 500;
+              id(ir_last_report_ms) = now;
+              return id(ir_learn_mode).state && !repeat;
+          then:
+            - text_sensor.template.publish:
+                id: ir_last_code
+                state: !lambda "return summary;"
+            - homeassistant.event:
+                event: esphome.horus_ir_received
+                data:
+                  device: ${name}
+                  protocol: !lambda "return protocol;"
+                  summary: !lambda "return summary;"
+                  address: !lambda "return address;"
+                  command: !lambda "return command;"
+                  data: !lambda "return data;"
+                  nbits: !lambda "return std::to_string(nbits);"
+                  address_2: !lambda "return address_2;"
+                  raw: !lambda "return raw;"
+                  # The receiver demodulates, so the carrier can't be measured.
+                  # 38 kHz fits most remotes (the TSOP75238 is tuned to it).
+                  carrier_frequency: "38000"
+
+  # Raw fallback: wait a moment, then report the raw frame only if no
+  # protocol trigger reported it. Very short frames (NEC repeat codes,
+  # noise) are skipped.
+  - id: ir_raw_check
+    mode: restart
+    then:
+      - delay: 60ms
+      - lambda: |-
+          const auto &frame = id(ir_raw_frame);
+          if (frame.size() < 16 || millis() - id(ir_last_report_ms) < 500) return;
+          std::string raw;
+          raw.reserve(frame.size() * 6);
+          for (size_t i = 0; i < frame.size(); i++) {
+            if (i) raw += ",";
+            raw += std::to_string(frame[i]);
+          }
+          id(ir_report).execute(std::string("raw"), "Raw " + std::to_string(frame.size()) + " timings",
+                                std::string(""), std::string(""), std::string(""), 0, std::string(""), raw);
+
+  # Learn mode turns itself off after 5 minutes
+  - id: ir_learn_timeout
+    mode: restart
+    then:
+      - delay: 5min
+      - switch.turn_off: ir_learn_mode
 
   # Home Assistant event for automations. Needs "Allow the device to perform
   # Home Assistant actions" in the ESPHome device options.
@@ -1592,6 +1735,18 @@ number:
         name: "Zone 3 Y2"
 
 switch:
+  # IR codes are only sent to Home Assistant while this is on, so other
+  # remotes in the room don't fill the HORUS card. Turns off after 5 min.
+  - platform: template
+    id: ir_learn_mode
+    name: "IR learn mode"
+    icon: mdi:remote
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - script.execute: ir_learn_timeout
+    on_turn_off:
+      - script.stop: ir_learn_timeout
   # Lamp: warm white ring, toggled with a triple knock. Turns itself off
   # after "Lamp timeout".
   - platform: template
@@ -1721,6 +1876,14 @@ event:
       - multi
 
 text_sensor:
+  # Last code received in IR learn mode, e.g. "NEC addr=0x0004 cmd=0x0008".
+  # Raw codes only as "Raw 67 timings": the full code is in the event
+  # esphome.horus_ir_received (an entity state is limited to 255 characters).
+  - platform: template
+    id: ir_last_code
+    name: "Last IR code"
+    icon: mdi:remote
+
   # What the LED ring shows, set by update_leds: off, idle, lamp, muted,
   # timer, no_connection, listening, thinking, replying, error,
   # notification, color_picking, volume
@@ -1967,5 +2130,72 @@ remote_receiver:
         input: true
         pullup: true
     tolerance: 25%
-    rmt_symbols: 96
+    # Long codes (air conditioners send 200-600 timings) need more than the
+    # RMT memory of 4 x 48 symbols: the S3 can receive the IR pin via DMA,
+    # into a buffer of receive_symbols. The LED ring doesn't use DMA.
+    use_dma: true
+    rmt_symbols: 1024
+    receive_symbols: 1024
+    # The log shows every code; Home Assistant only gets them in learn mode
     dump: all
+    # IR learn mode: each protocol trigger reports its decoded code, the raw
+    # trigger reports codes no protocol understood (see ir_raw_check)
+    on_nec:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(a, sizeof(a), "0x%04llX", (unsigned long long) x.address);
+          snprintf(c, sizeof(c), "0x%04llX", (unsigned long long) x.command);
+          id(ir_report).execute(std::string("nec"), std::string("NEC addr=") + a + " cmd=" + c, std::string(a), std::string(c),
+                                std::string(d), 0, std::string(a2), std::string(""));
+    on_samsung:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(d, sizeof(d), "0x%08llX", (unsigned long long) x.data);
+          id(ir_report).execute(std::string("samsung"), std::string("Samsung data=") + d + " nbits=" + std::to_string(x.nbits), std::string(a), std::string(c),
+                                std::string(d), x.nbits, std::string(a2), std::string(""));
+    on_sony:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(d, sizeof(d), "0x%03llX", (unsigned long long) x.data);
+          id(ir_report).execute(std::string("sony"), std::string("Sony data=") + d + " nbits=" + std::to_string(x.nbits), std::string(a), std::string(c),
+                                std::string(d), x.nbits, std::string(a2), std::string(""));
+    on_rc5:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(a, sizeof(a), "0x%02llX", (unsigned long long) x.address);
+          snprintf(c, sizeof(c), "0x%02llX", (unsigned long long) x.command);
+          id(ir_report).execute(std::string("rc5"), std::string("RC5 addr=") + a + " cmd=" + c, std::string(a), std::string(c),
+                                std::string(d), 0, std::string(a2), std::string(""));
+    on_rc6:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(a, sizeof(a), "0x%02llX", (unsigned long long) x.address);
+          snprintf(c, sizeof(c), "0x%02llX", (unsigned long long) x.command);
+          id(ir_report).execute(std::string("rc6"), std::string("RC6 addr=") + a + " cmd=" + c, std::string(a), std::string(c),
+                                std::string(d), 0, std::string(a2), std::string(""));
+    on_lg:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(d, sizeof(d), "0x%07llX", (unsigned long long) x.data);
+          id(ir_report).execute(std::string("lg"), std::string("LG data=") + d + " nbits=" + std::to_string(x.nbits), std::string(a), std::string(c),
+                                std::string(d), x.nbits, std::string(a2), std::string(""));
+    on_panasonic:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          char a[24] = "", c[24] = "", d[24] = "", a2[8] = "";
+          snprintf(a, sizeof(a), "0x%04llX", (unsigned long long) x.address);
+          snprintf(c, sizeof(c), "0x%08llX", (unsigned long long) x.command);
+          snprintf(a2, sizeof(a2), "0x%02llX", (unsigned long long) x.address_2);
+          id(ir_report).execute(std::string("panasonic"), std::string("Panasonic addr=") + a + " cmd=" + c + " nbits=" + std::to_string(x.nbits), std::string(a), std::string(c),
+                                std::string(d), x.nbits, std::string(a2), std::string(""));
+    on_raw:
+      - lambda: |-
+          if (!id(ir_learn_mode).state) return;
+          id(ir_raw_frame) = x;
+      - script.execute: ir_raw_check

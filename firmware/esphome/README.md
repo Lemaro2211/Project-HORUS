@@ -42,7 +42,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Light | VEML3235SL at 0x10 (side-looking, at the board edge behind the case window): illuminance in lx every 15 s, automatic gain. Correct for the window with the `multiply` filter. |
 | Knock | LIS2DW12 at 0x18: 1 knock dismisses a timer, notification or answer, 2 = voice assistant, 3 = lamp, 4 = next LED effect. See [Knock detection](#knock-detection). |
 | LEDs | Status display, notifications, night mode, idle effects and a lamp, see [LED ring](#led-ring). Also controllable as a normal light. Limited to 1.5 A (the rating of LED501) with ESPHome's `power_estimation`. |
-| Infrared | Receiver dumps all codes to the log. Send with the Home Assistant actions `esphome.horus_send_ir_nec` and `esphome.horus_send_ir_raw`. |
+| Infrared | Receiver dumps all codes to the log, and reports them to Home Assistant in **IR learn mode**. Send with Home Assistant actions for NEC, Samsung, Sony, RC5, RC6, LG, Panasonic and raw. See [Infrared](#infrared). |
 | XMOS | `voice_kit` (from the Voice PE): resets the XU316 at boot, selects what the two mic channels carry, shows the XMOS firmware version and can update the XMOS firmware over I2C (address 0x42) |
 | Diagnostics | Wi-Fi signal, restart button |
 
@@ -227,6 +227,47 @@ The defaults are a starting point, nothing has been tested on hardware yet. Tune
 
 How it works: ESPHome's `lis2dw12` component sets up the chip's built-in tap detection (400 Hz, ±2 g, latched interrupts) and reads the tap flags over I2C every 50 ms, a 2-byte read that uses about 1 % of the bus. The script `knock_apply_settings` writes the threshold and window registers on top of that. The chip's INT1 pin is wired to IO42, but the component doesn't support an interrupt pin, so IO42 stays unused. If polling ever becomes a problem, a custom component could use it.
 
+## Infrared
+
+### Learning codes
+
+1. Turn on **IR learn mode** (switch, turns itself off after 5 minutes).
+2. Point the remote at HORUS and press the button once.
+3. **Last IR code** shows a summary, e.g. `NEC addr=0x0004 cmd=0x0008`, and Home Assistant receives the event `esphome.horus_ir_received` with all values. The [HORUS card](https://github.com/Lemaro2211/Horus-Card) turns it into a ready ESPHome block.
+
+| Event field | Content |
+|---|---|
+| `protocol` | `nec`, `samsung`, `sony`, `rc5`, `rc6`, `lg`, `panasonic` or `raw` |
+| `summary` | Same as **Last IR code** |
+| `address`, `command` | NEC, RC5, RC6, Panasonic: hex strings |
+| `data`, `nbits` | Samsung, Sony, LG: hex string and number of bits (Panasonic: `nbits` too) |
+| `address_2` | Panasonic, second address byte |
+| `raw` | Raw only: timings in µs, `+` IR on, `-` off, separated by commas |
+| `carrier_frequency` | Always `38000`: the receiver demodulates, so the carrier can't be measured. 38 kHz fits most remotes. |
+
+Codes a protocol understands are reported as that protocol; only unknown codes come as raw. Holding a button doesn't flood: repeats of the same code within 0.5 s are skipped. The event needs *Allow the device to perform Home Assistant actions* in the ESPHome device options; **Last IR code** works without it. Outside learn mode, codes only go to the log.
+
+An entity state is limited to 255 characters, so **Last IR code** shows raw codes only as `Raw 67 timings`. The full code is in the event.
+
+### Sending
+
+Home Assistant actions (`horus` = device name):
+
+| Action | Fields |
+|---|---|
+| `esphome.horus_send_ir_nec` | `address`, `command` (numbers) |
+| `esphome.horus_send_ir_samsung` | `data` (hex string, e.g. `"0xE0E040BF"`), `nbits` |
+| `esphome.horus_send_ir_sony` | `data` (hex string), `nbits` (12, 15 or 20) |
+| `esphome.horus_send_ir_rc5` | `address`, `command` |
+| `esphome.horus_send_ir_rc6` | `address`, `command` |
+| `esphome.horus_send_ir_lg` | `data` (hex string), `nbits` (28 or 32) |
+| `esphome.horus_send_ir_panasonic` | `address`, `command` (hex string), `nbits` (48 or 56), `address_2` |
+| `esphome.horus_send_ir_raw` | `code` (list of timings), `carrier_frequency` (e.g. 38000) |
+
+Values that can be larger than 31 bits are hex strings, because ESPHome actions only take 32-bit signed numbers.
+
+For a permanent button in Home Assistant, add the code to `horus.yaml` as a template button with `remote_transmitter.transmit_<protocol>` (the HORUS card generates this block) and flash.
+
 ## Hardware details used by the config
 
 These come from the netlist, not just the net names:
@@ -238,7 +279,7 @@ These come from the netlist, not just the net names:
 - **IR receiver:** TSOP75238 output, active low.
 - **Radar:** J401 pin 1 = 5 V, 2 = GND, 3 = LD2450 TX → IO18, 4 = LD2450 RX ← IO17.
 - **BME280:** SDO is tied to GND, so the address is 0x76.
-- **RMT:** the S3 has 8 RMT memory blocks, shared by the LED ring and the IR transmitter and receiver. The config sets `rmt_symbols` explicitly.
+- **RMT:** the S3 has 8 RMT memory blocks of 48 symbols (4 for sending, 4 for receiving). The LED ring and the IR transmitter share the sending ones. The IR receiver uses DMA (`use_dma`), so it can receive codes of up to 1024 timings, enough for air conditioners.
 - **I2C bus (IO8/IO9, 100 kHz):** VEML3235SL 0x10, LIS2DW12 0x18 (SA0 to GND), XMOS 0x42, SGP41 0x59, SCD41 0x62, BME280 0x76. No address conflicts.
 - **Knock interrupt:** LIS2DW12 INT1 is wired to IO42 (`KNOCK_INT`), push-pull. The firmware does not use it, see [Knock detection](#knock-detection).
 - **Expansion header J203 (2x6):** IO1, IO11, IO40, IO41, IO47 and IO48 are free (the last five were the CC1101) and unused by the config.
@@ -268,6 +309,7 @@ If the XMOS firmware ends up with different rates or channel use, change `sample
 - **ESP module variant:** the config assumes ESP32-S3-WROOM-1 **N16R8** (16 MB flash, 8 MB octal PSRAM). The PSRAM is required for wake word plus media player.
 - **I2C addresses:** run an I2C scan on the first board (`scan: true` is on, the result is in the boot log). Expected: 0x10, 0x18, 0x42, 0x59, 0x62, 0x76.
 - **Light sensor:** check that the LED ring doesn't shine into the VEML3235SL (compare Illuminance with the ring off and at full brightness), and set the `multiply` filter for the case window against a lux meter or phone app.
+- **IR receive with DMA:** learn a short code (TV remote) and a long one (air conditioner). If long codes are cut off or the receiver doesn't work at all, remove `use_dma` and set `rmt_symbols: 192` (all receive memory, codes up to about 190 timings).
 - **Knock tuning:** the knock thresholds are educated guesses. Tune them with the case closed, see [Knock detection](#knock-detection).
 - **Wake word gain:** `wake_word_gain` is 4, like the Voice PE. Tune it once the XMOS output level is known.
 - **BME280 offset:** calibrate the temperature offset in the closed case.

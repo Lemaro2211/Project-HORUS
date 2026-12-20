@@ -31,7 +31,7 @@ Firmware for the HORUS voice satellite. It has two parts:
 | Climate | BME280 | [`bme280`](https://esphome.io/components/sensor/bme280/), [`i2c`](https://esphome.io/components/i2c/) | Configured, untested |
 | LEDs | ARGB strip, 5 V | [`esp32_rmt_led_strip`](https://esphome.io/components/light/esp32_rmt_led_strip/) | Configured, untested |
 | Infrared send | VSMB10940 | [`remote_transmitter`](https://esphome.io/components/remote_transmitter/) | Configured, untested |
-| Infrared receive | TSOP75238 | [`remote_receiver`](https://esphome.io/components/remote_receiver/) | Configured, untested |
+| Infrared receive | TSOP75238 | [`remote_receiver`](https://esphome.io/components/remote_receiver/), IR learn mode | Configured, untested |
 | CO2 | SCD41 | [`scd4x`](https://esphome.io/components/sensor/scd4x/) | Configured, untested |
 | VOC / NOx index | SGP41 | [`sgp4x`](https://esphome.io/components/sensor/sgp4x/) | Configured, untested |
 | Ambient light | VEML3235SL | [`veml3235`](https://esphome.io/components/sensor/veml3235/) | Configured, untested |
