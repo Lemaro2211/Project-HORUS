@@ -25,24 +25,27 @@ The three printed parts on their own: case top, bottom cover and TPU foot.
 | [`HORUS_CASE.sc`](HORUS_CASE.sc) | Editable SolidCraft project. This is the source of everything else. |
 | [`case.step`](case.step) | STEP export of the whole case, for other CAD tools |
 | [`3mf/`](3mf/) | Print files, one per part (preliminary, see below) |
-| [`stl/`](stl/) | The same parts as STL (preliminary, see below) |
 | [`images/`](images/) | Renders of the case used in this README |
 | [`reference_models/`](reference_models/) | Part models used to fit the case. Only the M3x15 standoff is in the repo, the others are not (see [Reference models](#reference-models)). |
 | [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step) | Board model the case is fitted to |
 
-Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, STL or 3MF from there for slicing or other CAD tools.
+Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, 3MF or STL from there for slicing or other CAD tools.
 
 ## Print files
 
-> **Preliminary.** The 3MF and STL files are early exports for test prints. The case is still being changed, so they may be out of date compared to `HORUS_CASE.sc`. If in doubt, export fresh files from the SolidCraft project.
+> **Preliminary.** The 3MF files are early exports for test prints. The case is still being changed, so they may be out of date compared to `HORUS_CASE.sc`. If in doubt, export fresh files from the SolidCraft project.
 
-| Part | 3MF | STL | Material |
-|---|---|---|---|
-| Top half of the case | [`case_top.3mf`](3mf/case_top.3mf) | [`case_top.stl`](stl/case_top.stl) | PETG or PLA |
-| Bottom cover | [`bottom_cover.3mf`](3mf/bottom_cover.3mf) | [`bottom_cover.stl`](stl/bottom_cover.stl) | PETG or PLA |
-| Foot | [`foot_tpu.3mf`](3mf/foot_tpu.3mf) | [`foot_tpu.stl`](stl/foot_tpu.stl) | TPU |
+| Part | 3MF | Material |
+|---|---|---|
+| Top half of the case | [`case_top.3mf`](3mf/case_top.3mf) | PETG or PLA |
+| Bottom cover (without radar) | [`bottom_cover.3mf`](3mf/bottom_cover.3mf) | PETG or PLA |
+| Foot | [`foot_tpu.3mf`](3mf/foot_tpu.3mf) | TPU |
+| Radar adapter (optional) | [`radar_spacer.3mf`](3mf/radar_spacer.3mf) | PETG or PLA |
+| Bottom cover for the radar adapter (optional) | [`radar_spacer_bottom_cover.3mf`](3mf/radar_spacer_bottom_cover.3mf) | PETG or PLA |
 
-Use 3MF if your slicer supports it (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura). It keeps units and scale. STL is there for everything else.
+The print files are 3MF (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura). 3MF keeps units and scale. If your slicer cannot open 3MF, export STL from the SolidCraft project.
+
+With the radar adapter, print `radar_spacer_bottom_cover.3mf` **instead of** `bottom_cover.3mf`. The TPU foot is the same with and without the radar adapter.
 
 ## Parts you need besides the printed case
 
@@ -98,6 +101,7 @@ Things to keep in mind:
 - **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
 - **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
 - **Updated adapter:** Added ventilation holes.
+- **Own bottom cover:** With the radar adapter you use its own bottom cover, `radar_spacer_bottom_cover.3mf`, instead of the normal one. This makes the assembly easier. The TPU foot stays the same.
 - **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
 - **Connection:** The radar plugs into J401 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
@@ -112,7 +116,7 @@ The case is fitted with the manufacturers' part models. Only the M3x15 standoff 
 | Cherry MX switch (`SW-TH_MX1A-11NW`) | KiCad 3D library, folder `CherryMX.3dshapes` |
 | EC11 encoder (`SW-TH_EC11E15244G1`) | KiCad 3D library, folder `EC11.3dshapes` |
 
-You only need these to edit the case. The print files in `3mf/` and `stl/` work without them.
+You only need these to edit the case. The print files in `3mf/` work without them.
 
 ## Mic-mute button
 
@@ -151,7 +155,7 @@ Tips:
 
 1. Solder the board and test it before closing the case.
 2. Melt the four M3 heat-set inserts into the case with a soldering iron (straight and flush), let them cool, then screw the four standoffs into them.
-3. Optional, only with the radar adapter: melt the M2 inserts into the adapter and fix the radar with M2 screws.
+3. Optional, only with the radar adapter: melt the M2 inserts into the adapter and fix the radar with M2 screws. Close the case with the bottom cover for the radar adapter, not the normal one.
 4. Shorten the encoder legs, solder the cables, and mount the encoder and the mute switch.
 5. Optional: plug the radar cable into J401.
 6. Set the board into the case and close it.
