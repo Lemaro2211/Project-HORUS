@@ -101,7 +101,7 @@ Things to keep in mind:
 - **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
 - **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
 - **Updated adapter:** Added ventilation holes.
-- **Own bottom cover:** With the radar adapter you use its own bottom cover, `radar_spacer_bottom_cover.3mf`, instead of the normal one. This makes the assembly easier. The TPU foot stays the same.
+- **Own bottom cover:** With the radar adapter you use its own bottom cover, `radar_spacer_bottom_cover.3mf`, instead of the normal one. This makes the assembly easier. It has a small line as a marker that shows where to glue on the TPU foot. The TPU foot itself stays the same.
 - **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
 - **Connection:** The radar plugs into J401 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
@@ -145,6 +145,11 @@ These are starting points. Adjust them for your printer and check the first prin
 | Walls | 3 perimeters or more |
 | Infill | 15 to 20 % |
 | Supports | Check in the slicer preview, the cut-outs may need them |
+
+Supports:
+- The TPU foot (`foot_tpu.3mf`) needs **no supports**.
+- The normal bottom cover (`bottom_cover.3mf`) currently **needs supports**.
+- The bottom cover for the radar adapter (`radar_spacer_bottom_cover.3mf`) should print **without supports**. Check the slicer preview to be sure.
 
 Tips:
 - Print a test piece for the Cherry MX hole and the encoder opening first.
