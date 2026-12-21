@@ -37,7 +37,7 @@ The GitHub Actions workflow [`esphome-firmware.yml`](../../.github/workflows/esp
 | Rotary encoder | Turning changes the volume in 5 % steps and shows the level on the LED ring for 3 s. Press: stop a ringing timer, acknowledge a notification, or stop the assistant while it talks, otherwise play/pause. The press acts 300 ms after release, to tell it apart from a double click. Double click: next LED effect, or, while the volume bar is visible, [pick the volume bar colour](#volume-bar-colour). Hold 1 s: talk to the assistant without the wake word. |
 | Presence | LD2450: presence, moving/still target, target counts, per-target X/Y (distance disabled by default), three zones with people count per zone (coordinates and zone mode set from Home Assistant), presence timeout, radar firmware version |
 | Climate | BME280 at 0x76: temperature, humidity, pressure (every 30 s) |
-| CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. |
+| CO2 | SCD41 at 0x62: CO2 every 60 s, with automatic self-calibration and pressure compensation from the BME280. Its own temperature and humidity exist but are hidden by default. Above **CO2 warning** the ring warns, see [CO2 warning](#co2-warning). |
 | Air quality | SGP41 at 0x59: VOC index and NOx index, compensated with the BME280 temperature and humidity. The algorithm baseline is saved across reboots. |
 | Light | VEML3235SL at 0x10 (side-looking, at the board edge behind the case window): illuminance in lx every 15 s, automatic gain. Correct for the window with the `multiply` filter. |
 | Knock | LIS2DW12 at 0x18: 1 knock dismisses a timer, notification or answer, 2 = voice assistant, 3 = lamp, 4 = next LED effect. See [Knock detection](#knock-detection). |
@@ -57,9 +57,10 @@ The ring shows one thing at a time. Higher entries interrupt lower ones, and whe
 | 3 | No Home Assistant connection | Amber pulse |
 | 4 | Voice assistant | Blue pulse = listening, blue scan = thinking, green pulse = replying, red flash = error |
 | 5 | Notification | Colour and pattern sent by Home Assistant, see [Notifications](#notifications) |
-| 6 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
-| 7 | Volume changed | Volume bar for 3 s, in the **Volume color** |
-| 8 | Idle effect | Chosen with **LED effect**, also while music plays. Only while someone is in the room, see [Room light and presence](#room-light-and-presence). |
+| 6 | CO2 warning | Yellow breathing = ventilate soon, red pulse = ventilate now, see [CO2 warning](#co2-warning) |
+| 7 | Picking the volume bar colour | Dimmed colour wheel with the chosen colour at full brightness |
+| 8 | Volume changed | Volume bar for 3 s, in the **Volume color** |
+| 9 | Idle effect | Chosen with **LED effect**, also while music plays. Only while someone is in the room, see [Room light and presence](#room-light-and-presence). |
 
 The **lamp** (three knocks, see [Knock detection](#knock-detection)) shows over everything except the timer (2), the voice assistant (4) and notifications (5).
 
@@ -69,7 +70,7 @@ Two text sensors tell Home Assistant what the ring shows, for dashboards such as
 
 | Entity | Values |
 |---|---|
-| **LED state** | `off`, `idle`, `lamp`, `muted`, `timer`, `no_connection`, `listening`, `thinking`, `replying`, `error`, `notification`, `color_picking`, `volume` |
+| **LED state** | `off`, `idle`, `lamp`, `muted`, `timer`, `no_connection`, `listening`, `thinking`, `replying`, `error`, `notification`, `co2_warning`, `co2_alert`, `color_picking`, `volume` |
 | **LED color** | Main colour as `#rrggbb`, for example the notification colour. Empty when the colour changes along the ring (rainbow, music effects, WLED, colour picking). |
 
 Idle effects, selected with the **LED effect** select in Home Assistant, by double clicking the knob or with four knocks. The choice survives a reboot. **LED effect brightness** sets their brightness.
@@ -160,6 +161,29 @@ automation:
           entity_id: switch.horus_night_mode
 ```
 
+### CO2 warning
+
+When the CO2 level is too high, the ring tells you to open a window:
+
+| CO2 | Ring |
+|---|---|
+| From **CO2 warning** (1000 ppm) | Yellow breathing: ventilate soon |
+| From **CO2 alert** (1500 ppm) | Red pulse: ventilate now |
+
+- The warning ends 50 ppm below the threshold, so a value around it doesn't make the ring flicker. CO2 is measured every 60 s.
+- **A single knock snoozes it** for **CO2 snooze** (30 min). If it gets worse (yellow to red), it comes back right away; once the air is fine again, the snooze is forgotten.
+- It only shows while someone is in the room, if **Idle LEDs only when someone is here** is on. In night mode only the red warning shows, dimmed like everything else.
+- Mute, timer, assistant and notifications show over it.
+
+| Entity | Default | |
+|---|---|---|
+| **CO2 warning on LEDs** (switch) | on | Turns the warning on the ring on or off |
+| **CO2 warning** (number) | 1000 ppm | Yellow from here |
+| **CO2 alert** (number) | 1500 ppm | Red from here |
+| **CO2 snooze** (number) | 30 min | How long a knock hides the warning |
+
+The [HORUS card](https://github.com/Lemaro2211/Horus-Card) reads **CO2 warning** and **CO2 alert** for its air quality indicator, so the ring and the card always agree.
+
 ### Room light and presence
 
 The light sensor (VEML3235SL) and the radar adapt the ring to the room:
@@ -192,7 +216,7 @@ The LIS2DW12 accelerometer detects knocks on the case or on the table next to it
 
 | Knock | What happens |
 |---|---|
-| Single knock | Dismisses what is active, in this order: a ringing timer, a notification (counts as acknowledged), the assistant or an answer being played. If nothing is active, nothing happens. Music keeps playing. |
+| Single knock | Dismisses what is active, in this order: a ringing timer, a notification (counts as acknowledged), the assistant or an answer being played, the CO2 warning (snoozed, see [CO2 warning](#co2-warning)). If nothing is active, nothing happens. Music keeps playing. |
 | 2 knocks | Starts the voice assistant, like the wake word (stops it if it is running). Not while muted or without Home Assistant. |
 | 3 knocks | Lamp on or off: the ring lights up warm white, to see what's on the table. Turns itself off after **Lamp timeout**. |
 | 4 knocks | Next idle LED effect, like a double click on the knob. Turns the lamp off. |
@@ -204,7 +228,7 @@ The chip itself only detects single and double knocks; the firmware counts them 
 
 The lamp is a warm white ring at **Lamp brightness**. Night mode, auto brightness and presence don't change it. A ringing timer, the voice assistant and notifications still show over it. It's also a **Lamp** switch in Home Assistant.
 
-Every knock sends the Home Assistant event `esphome.horus_knock` with `knock` (`single`, `double`, `triple`, `quadruple` or the number of knocks) and `action`: what it did (`timer`, `notification`, `assistant`, `assistant_start`, `assistant_stop`, `lamp_on`, `lamp_off`, the new LED effect, or `none`). Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
+Every knock sends the Home Assistant event `esphome.horus_knock` with `knock` (`single`, `double`, `triple`, `quadruple` or the number of knocks) and `action`: what it did (`timer`, `notification`, `assistant`, `assistant_start`, `assistant_stop`, `co2`, `lamp_on`, `lamp_off`, the new LED effect, or `none`). Home Assistant only receives it if *Allow the device to perform Home Assistant actions* is enabled in the ESPHome device options.
 
 Independent of that setting, every knock also triggers the event entity **Knock** (`event.horus_knock`). Its state is the time of the last knock and its `event_type` attribute how often was knocked: `single`, `double`, `triple`, `quadruple` or `multi` (5 or more). Unlike the event, it shows up in the history.
 

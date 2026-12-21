@@ -220,6 +220,26 @@ voice_kit:
 
 # ============================================================== global state
 globals:
+  # ---- CO2 warning (see co2_evaluate)
+  # 0 = fine, 1 = warning (yellow), 2 = alert (red)
+  - id: co2_level
+    type: int
+    restore_value: false
+    initial_value: "0"
+  # Snoozed by a knock: up to which level, and until when (millis, 0 = not)
+  - id: co2_snoozed_level
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: co2_snooze_until
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  # The ring shows the CO2 warning right now (set by update_leds)
+  - id: co2_showing
+    type: bool
+    restore_value: false
+    initial_value: "false"
   # ---- IR learn mode (see ir_report)
   # millis() of the last reported IR code, to skip repeats while a button is held
   - id: ir_last_report_ms
@@ -606,6 +626,46 @@ script:
             return ((snapped + steps * 8) % 256 + 256) % 256;
       - script.execute: color_pick_timeout
 
+  # ---- CO2 warning
+  # Runs on every CO2 reading (60 s) and when a threshold changes. The level
+  # goes up at "CO2 warning" / "CO2 alert" and only down again 50 ppm below,
+  # so a value around a threshold doesn't make the ring flicker. A snooze
+  # ends early when the level rises (yellow -> red), and is forgotten once
+  # the air is fine again.
+  - id: co2_evaluate
+    mode: queued
+    max_runs: 2
+    then:
+      - lambda: |-
+          const float v = id(co2_ppm).state;
+          if (std::isnan(v)) return;
+          const float warn = id(co2_warning).state;
+          const float alert = std::max(id(co2_alert).state, warn);
+          const int lvl = id(co2_level);
+          const int up = v >= alert ? 2 : v >= warn ? 1 : 0;
+          const int keep = v > alert - 50.0f ? 2 : v > warn - 50.0f ? 1 : 0;
+          const int next = up > lvl ? up : std::min(lvl, keep);
+          if (next == 0) {
+            id(co2_snoozed_level) = 0;
+            id(co2_snooze_until) = 0;
+          }
+          if (next != lvl) {
+            id(co2_level) = next;
+            id(update_leds).execute();
+          }
+
+  # Knock while the CO2 warning shows: hide it for "CO2 snooze" minutes
+  - id: co2_snooze
+    mode: restart
+    then:
+      - lambda: |-
+          id(co2_snoozed_level) = id(co2_level);
+          id(co2_snooze_until) = std::max<uint32_t>(1, millis());
+      - script.execute: update_leds
+      - delay: !lambda "return (uint32_t) (id(co2_snooze_minutes).state * 60000.0f);"
+      - lambda: "id(co2_snooze_until) = 0;"
+      - script.execute: update_leds
+
   # ---- light and presence
   # Runs on every Illuminance reading (15 s, averaged over 1 min).
   # Auto brightness: below "Dark room light" all LEDs run at "Auto brightness
@@ -752,10 +812,20 @@ script:
                                   knock: "single"
                                   action: "assistant"
                             else:
-                              - script.execute:
-                                  id: knock_event
-                                  knock: "single"
-                                  action: "none"
+                              - if:
+                                  condition:
+                                    lambda: "return id(co2_showing);"
+                                  then:
+                                    - script.execute: co2_snooze
+                                    - script.execute:
+                                        id: knock_event
+                                        knock: "single"
+                                        action: "co2"
+                                  else:
+                                    - script.execute:
+                                        id: knock_event
+                                        knock: "single"
+                                        action: "none"
 
   # Double knock: start the voice assistant, like the wake word (stop it
   # if it is running). Not while muted or without Home Assistant.
@@ -1018,9 +1088,13 @@ script:
   #   3. no Home Assistant      amber pulse
   #   4. voice assistant        listening / thinking / replying / error
   #   5. notification           from Home Assistant (notify_led)
-  #   6. picking volume colour  rainbow with a marker at the chosen hue
-  #   7. volume just changed    volume bar for 3 s
-  #   8. idle effect            chosen with "LED effect" (also during music)
+  #   6. CO2 warning            yellow breathing from "CO2 warning", red pulse
+  #                             from "CO2 alert"; a knock snoozes it. Only while
+  #                             someone is here (if "Idle LEDs only when someone
+  #                             is here" is on); in night mode only red.
+  #   7. picking volume colour  rainbow with a marker at the chosen hue
+  #   8. volume just changed    volume bar for 3 s
+  #   9. idle effect            chosen with "LED effect" (also during music)
   # Anything in 1-5 ends colour picking mode (the colour is kept).
   # The lamp (triple knock) comes before everything except the timer, the
   # voice assistant and notifications, and ignores night mode, auto
@@ -1077,6 +1151,13 @@ script:
           float brightness = 1.0f;
           bool attention = false;  // never fully dark, also at night
           bool idle = false;
+          const bool snoozed = id(co2_snooze_until) != 0 && id(co2_level) <= id(co2_snoozed_level);
+          const bool someone_here = !id(idle_needs_presence).state || id(presence).state;
+          const bool co2_show = id(co2_led_warning).state && id(co2_level) > 0 && !snoozed && someone_here &&
+                                (!night || id(co2_level) >= 2);
+          // What a single knock would snooze: only when nothing above it shows
+          id(co2_showing) = co2_show && !id(mic_muted).state && !id(timer_ringing) && id(ha_connected) &&
+                            id(va_phase) == 0 && !id(notify_active);
           if (id(mic_muted).state) {
             publish("muted", hex(1.0f, 0.0f, 0.0f));
             call.set_effect("None");
@@ -1125,6 +1206,13 @@ script:
             call.set_effect("Notification");
             call.set_rgb(1.0f, 1.0f, 1.0f);
             brightness = 0.8f;
+            attention = true;
+          } else if (co2_show) {
+            publish(id(co2_level) >= 2 ? "co2_alert" : "co2_warning",
+                    id(co2_level) >= 2 ? hex(1.0f, 0.0f, 0.0f) : hex(1.0f, 0.75f, 0.0f));
+            call.set_effect("CO2 warning");
+            call.set_rgb(1.0f, 1.0f, 1.0f);
+            brightness = 0.7f;
             attention = true;
           } else if (id(picking_color)) {
             publish("color_picking", "");
@@ -1390,7 +1478,10 @@ sensor:
     # Pressure from the BME280 (hPa) for the CO2 compensation
     ambient_pressure_compensation_source: bme_pressure
     co2:
+      id: co2_ppm
       name: "CO2"
+      on_value:
+        - script.execute: co2_evaluate
     temperature:
       name: "SCD41 temperature"
       disabled_by_default: true
@@ -1486,6 +1577,52 @@ ld2450:
   uart_id: radar_uart
 
 number:
+  # ---- CO2 warning (see co2_evaluate). The HORUS card reads these too, so
+  # the ring and the card's air quality indicator agree.
+  - platform: template
+    id: co2_warning
+    name: "CO2 warning"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: "ppm"
+    min_value: 600
+    max_value: 3000
+    step: 50
+    initial_value: 1000
+    optimistic: true
+    restore_value: true
+    mode: box
+    on_value:
+      - script.execute: co2_evaluate
+  - platform: template
+    id: co2_alert
+    name: "CO2 alert"
+    icon: mdi:molecule-co2
+    entity_category: config
+    unit_of_measurement: "ppm"
+    min_value: 800
+    max_value: 5000
+    step: 50
+    initial_value: 1500
+    optimistic: true
+    restore_value: true
+    mode: box
+    on_value:
+      - script.execute: co2_evaluate
+  # How long a knock hides the CO2 warning
+  - platform: template
+    id: co2_snooze_minutes
+    name: "CO2 snooze"
+    icon: mdi:alarm-snooze
+    entity_category: config
+    unit_of_measurement: "min"
+    min_value: 5
+    max_value: 240
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    mode: box
   # ---- lamp (triple knock)
   - platform: template
     id: lamp_brightness
@@ -1735,6 +1872,18 @@ number:
         name: "Zone 3 Y2"
 
 switch:
+  # CO2 warning on the LED ring (thresholds: "CO2 warning" / "CO2 alert")
+  - platform: template
+    id: co2_led_warning
+    name: "CO2 warning on LEDs"
+    icon: mdi:molecule-co2
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - script.execute: update_leds
+    on_turn_off:
+      - script.execute: update_leds
   # IR codes are only sent to Home Assistant while this is on, so other
   # remotes in the room don't fill the HORUS card. Turns off after 5 min.
   - platform: template
@@ -1950,6 +2099,18 @@ light:
           update_interval: 50ms
           lambda: |-
             it.all() = (millis() % 400) < 200 ? current_color : Color::BLACK;
+      # CO2 warning: yellow breathing (4 s) at "CO2 warning", red pulse (1.5 s)
+      # at "CO2 alert"
+      - addressable_lambda:
+          name: "CO2 warning"
+          update_interval: 30ms
+          lambda: |-
+            const bool alert = id(co2_level) >= 2;
+            const uint32_t period = alert ? 1500 : 4000;
+            const float phase = (millis() % period) / (float) period;
+            const float level = 0.2f + 0.8f * (0.5f - 0.5f * cosf(phase * 2.0f * (float) M_PI));
+            const Color c = alert ? Color(255, 0, 0) : Color(255, 190, 0);
+            it.all() = c * (uint8_t) (level * 255);
       - addressable_lambda:
           name: "Volume"
           update_interval: 50ms
