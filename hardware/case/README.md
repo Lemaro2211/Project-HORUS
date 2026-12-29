@@ -2,50 +2,46 @@
 
 3D-printable case for the HORUS voice satellite (100 x 75 mm board). It is designed parametrically in SolidCraft, so you can change dimensions and re-export.
 
-## Overview
-
-<p align="center">
-  <img src="images/case_exploded.png" alt="Exploded view of the HORUS case with board, standoffs, encoder and mute switch" width="600">
-</p>
-
-Exploded view of the current design, rendered from [`case.step`](case.step). From top to bottom: top half of the case with the Cherry MX mute switch and the rotary encoder, the HORUS board on four M3x15 standoffs, the bottom cover, and the TPU foot. The parts are pulled apart vertically only; positions are as in the SolidCraft model.
-
-<p align="center">
-  <img src="images/case_parts.png" alt="The three printed parts of the HORUS case" width="500">
-</p>
-
-The three printed parts on their own: case top, bottom cover and TPU foot.
-
-> These images show the current state of the design and will change as the case is updated.
+> The case was rebuilt from scratch in December 2026 (new SolidCraft file, everything is the right way up now). Print files and this README follow the new design. Renders will be added later.
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| [`HORUS_CASE.sc`](HORUS_CASE.sc) | Editable SolidCraft project. This is the source of everything else. |
-| [`case.step`](case.step) | STEP export of the whole case, for other CAD tools |
-| [`3mf/`](3mf/) | Print files, one per part (preliminary, see below) |
-| [`images/`](images/) | Renders of the case used in this README |
+| [`Horus_Case.sc`](Horus_Case.sc) | Editable SolidCraft project. This is the source of everything else. |
+| [`3mf/`](3mf/) | Print files, one per part (see below) |
 | [`reference_models/`](reference_models/) | Part models used to fit the case. Only the M3x15 standoff is in the repo, the others are not (see [Reference models](#reference-models)). |
 | [`../Board_STEP/ha-voice-satellite.step`](../Board_STEP/ha-voice-satellite.step) | Board model the case is fitted to |
 
-Open `HORUS_CASE.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, 3MF or STL from there for slicing or other CAD tools.
+Open `Horus_Case.sc` with [SolidCraft](https://github.com/tangency-labs/solidcraft). Export STEP, 3MF or STL from there for slicing or other CAD tools.
 
 ## Print files
 
-> **Preliminary.** The 3MF files are early exports for test prints. The case is still being changed, so they may be out of date compared to `HORUS_CASE.sc`. If in doubt, export fresh files from the SolidCraft project.
+> **Preliminary.** The case is still being changed. If a 3MF looks out of date compared to `Horus_Case.sc`, export a fresh file from the SolidCraft project.
 
 | Part | 3MF | Material |
 |---|---|---|
-| Top half of the case | [`case_top.3mf`](3mf/case_top.3mf) | PETG or PLA |
-| Bottom cover (without radar) | [`bottom_cover.3mf`](3mf/bottom_cover.3mf) | PETG or PLA |
-| Foot | [`foot_tpu.3mf`](3mf/foot_tpu.3mf) | TPU |
-| Radar adapter (optional) | [`radar_spacer.3mf`](3mf/radar_spacer.3mf) | PETG or PLA |
-| Bottom cover for the radar adapter (optional) | [`radar_spacer_bottom_cover.3mf`](3mf/radar_spacer_bottom_cover.3mf) | PETG or PLA |
+| Top half of the case | [`Top Case.3mf`](3mf/Top%20Case.3mf) | PETG or PLA |
+| Foot (bottom plate) | [`Foot.3mf`](3mf/Foot.3mf) | PETG or PLA, same as the rest |
+| Radar spacer | [`radar spacer.3mf`](3mf/radar%20spacer.3mf) | PETG or PLA |
+| Modifier for the microphone openings | [`modifier.3mf`](3mf/modifier.3mf) | not printed, only used in the slicer (see below) |
 
 The print files are 3MF (PrusaSlicer, Bambu Studio, OrcaSlicer, Cura). 3MF keeps units and scale. If your slicer cannot open 3MF, export STL from the SolidCraft project.
 
-With the radar adapter, print `radar_spacer_bottom_cover.3mf` **instead of** `bottom_cover.3mf`. The TPU foot is the same with and without the radar adapter.
+The foot is printed from the same material as the rest of the case. A TPU foot is not needed: a test print did not slide around on the table.
+
+> **No foot without the radar spacer yet.** The current foot is made for the variant with the radar spacer. There is no foot for the case without the spacer at the moment.
+
+## Microphone openings: modifier in the slicer
+
+The top case needs a **modifier** in the slicer so that the infill is visible over the microphone openings. This lets the sound reach the microphones. The modifier is a separate file, [`modifier.3mf`](3mf/modifier.3mf), and it is **not part of `Top Case.3mf` yet**, so you have to add it yourself. It is centered, so it sits in the right place when it is imported together with the top case.
+
+In OrcaSlicer there are two ways:
+
+1. **Load as modifier.** Right-click the top case, choose **Add Modifier** and then **Load**, and select `modifier.3mf`. Check the position afterwards, because the loaded file may not land exactly where it was in the CAD.
+2. **Import both as one object.** Import `Top Case.3mf` and `modifier.3mf` together as one object with several parts. Then right-click the modifier part, choose **Change type** and then **Modifier**. The position from the CAD stays as it is. This only works as long as you did **not** split the object into single objects ("Split to objects").
+
+Then set the modifier so that the infill shows: for example no top layers over the openings (set the modifier's top shell layers to 0, and walls to 0 if the microphone holes are still closed in the preview). Check the slicer preview before you print.
 
 ## Parts you need besides the printed case
 
@@ -54,25 +50,22 @@ With the radar adapter, print `radar_spacer_bottom_cover.3mf` **instead of** `bo
 | HORUS PCB | Current revision, 100 x 75 mm |
 | 4x M3 heat-set inserts, **5.7 mm long** (CNC Kitchen standard) | Melted into the case with a soldering iron. The holes in the case are **4.6 mm**. The standoffs screw into them. |
 | 4x M3x15 standoffs | Hex 5.5 mm, male/female with a 6 mm stud. They go in the four 3.2 mm corner holes. |
-| 4x M3 screws | Close the case. See [Hardware](#hardware) for the count with the radar adapter. |
-| HLK-LD2450 radar module (optional) | Hi-Link mmWave presence sensor. Needs the radar adapter, see the radar section below. |
-| 4x additional M3 screws (only with the radar adapter) | The radar adapter needs four more M3 screws, so 8 in total. |
-| 2x M2 heat-set inserts, **3 mm long** (optional) | For fixing the radar. Melted into the radar adapter. The holes are **3.2 mm** (CNC Kitchen M2x3). |
+| M3 screws | Close the case. See [Hardware](#hardware) for the count. |
+| HLK-LD2450 radar module (optional) | Hi-Link mmWave presence sensor. It sits in the radar spacer, see the radar section below. |
+| 2x M2 heat-set inserts, **3 mm long** (optional) | For fixing the radar. Melted into the radar spacer. The holes are **3.2 mm** (CNC Kitchen M2x3). |
 | 2x M2x5 screws (optional) | For the radar. They go through the radar board into the two M2 inserts. |
-| Rotary encoder | EC11-style with push switch, see the encoder section below |
+| Rotary encoder | EC11-style with push switch and knob, see the encoder section below |
 | Cherry MX style switch | Mic-mute button, fits a 14 x 14 mm cut-out |
 
 ## Hardware
 
-How many standoffs and screws you need depends on whether you build in the radar adapter.
+Because there is no foot for the case without the spacer yet, the case is built with the radar spacer. The radar module itself stays optional: the spacer also works without it.
 
-| | Without radar adapter | With radar adapter |
-|---|---|---|
-| M3x15 standoffs | 4 | 4 |
-| M3 screws | 4 | 8 |
-| M2x5 screws | 0 | 2 |
-
-With the radar adapter you need **four more M3 screws** than without it, so 8 M3 screws in total, plus the two M2x5 screws for the radar.
+| | With radar spacer |
+|---|---|
+| M3x15 standoffs | 4 |
+| M3 screws | 8 |
+| M2x5 screws | 2 (only with the radar) |
 
 ## Rotary encoder: shorten the legs
 
@@ -84,25 +77,21 @@ Before you solder the cables, **shorten the legs** of the encoder by about **5 t
 2. Solder the cables to the shortened legs.
 3. Fit the encoder into the case, then plug the cable into J202 (A, B, SW, GND).
 
-The shaft is used at about 12 mm above the bushing, so the knob and the case wall are sized for that.
+The shaft is used at about 12 mm above the bushing, so the case wall is sized for that. The knob comes with the encoder and is not printed.
 
 > The EC11 model in `reference_models/` is a reference for the outline only. Real parts differ by a few tenths of a millimetre, so measure yours before printing.
 
 ## Radar (HLK-LD2450), optional
 
-The radar is optional. The case only takes the radar together with the **radar adapter** (the radar spacer). Without the adapter the radar cannot be built into this case, and the case works fine without a radar.
+The radar module is optional. The case works fine without it, but it is always built with the **radar spacer**, a frame that sits between the top case and the foot.
 
-The radar is fixed with **two M2x5 screws** into **two M2 heat-set inserts that are 3 mm long**. The inserts are melted into the radar adapter the same way as the M3 inserts (straight and flush, iron not too hot). The screws are **5 mm** long. The adapter itself needs **four more M3 screws** than the case without it (8 in total, see [Hardware](#hardware)).
+The radar is fixed with **two M2x5 screws** into **two M2 heat-set inserts that are 3 mm long**. The inserts are melted into the radar spacer the same way as the M3 inserts (straight and flush, iron not too hot).
 
 Things to keep in mind:
 
-- **Distance to the wall:** The radar sits on two printed posts on the inside of the wall. The posts are 7 x 7 mm and 12.4 mm long, so the front of the radar board (the side with the antenna) is **12.4 mm** from the inside of the wall. This is one of the distances the Hi-Link manual recommends between antenna and wall. The posts are joined to the wall along their full length, so they print without supports. Do not shorten them: with a different distance the signal can get worse.
-- **Wall in front of the radar:** The case wall in front of the module is about **1.4 mm** thick. At this thickness the radar sees through it with almost no loss. Keep the wall flat and the same thickness over the whole antenna area, with no ribs, screw heads or logo embossing in front of it.
+- **Distance and wall:** Keep the case wall in front of the radar flat and the same thickness over the whole antenna area, with no ribs, screw heads or logo embossing in front of it. Do not change the distance between the radar board and the wall, a different distance can make the signal worse (see the Hi-Link manual).
 - **Material:** Use normal PETG or PLA. Do **not** use carbon fibre filled filament in front of the radar, it blocks the signal.
-- **Radar adapter:** The adapter is a frame that is simply placed between the two case parts. The adapter has tabs that sit over the standoff columns, so the holes line up with the case.
-- **Updated adapter:** Added ventilation holes.
-- **Own bottom cover:** With the radar adapter you use its own bottom cover, `radar_spacer_bottom_cover.3mf`, instead of the normal one. This makes the assembly easier. It has a small line as a marker that shows where to glue on the TPU foot. The TPU foot itself stays the same.
-- **Printing the adapter:** Print it with the frame side down on the bed. The posts for the radar print without supports because they are joined to the wall along their full length. The **tabs at the standoff columns need supports**, so use support blockers in the slicer to put them only there.
+- **Radar spacer:** The spacer is a frame that is placed between the two case parts. It has tabs that sit over the standoff columns, so the holes line up with the case. It has ventilation holes.
 - **Mounting:** The module has to sit firmly. Vibration disturbs the measurement, and it should not point at the speaker or at metal parts.
 - **Connection:** The radar plugs into J401 on the board. The cable that comes with the module has to be re-crimped to a 4-pin JST-XH plug. Module TX goes to RADAR_RX on the board.
 
@@ -140,37 +129,33 @@ These are starting points. Adjust them for your printer and check the first prin
 
 | Setting | Suggestion |
 |---|---|
-| Material | PETG or PLA for the case, TPU for the foot. PETG handles warm rooms better. |
+| Material | PETG or PLA. PETG handles warm rooms better. |
 | Layer height | 0.2 mm |
 | Walls | 3 perimeters or more |
 | Infill | 15 to 20 % |
-| Supports | Check in the slicer preview, the cut-outs may need them |
-
-Supports:
-- The TPU foot (`foot_tpu.3mf`) needs **no supports**.
-- The normal bottom cover (`bottom_cover.3mf`) currently **needs supports**.
-- The bottom cover for the radar adapter (`radar_spacer_bottom_cover.3mf`) should print **without supports**. Check the slicer preview to be sure.
+| Supports | Check in the slicer preview, the cut-outs and the tabs of the radar spacer may need them |
 
 Tips:
 - Print a test piece for the Cherry MX hole and the encoder opening first.
-- Print the lid or bottom flat on the bed.
+- Print the top case and the foot flat on the bed.
 - Black filament matches the black solder mask and silkscreen.
 
 ## Assembly
 
 1. Solder the board and test it before closing the case.
 2. Melt the four M3 heat-set inserts into the case with a soldering iron (straight and flush), let them cool, then screw the four standoffs into them.
-3. Optional, only with the radar adapter: melt the M2 inserts into the adapter and fix the radar with M2 screws. Close the case with the bottom cover for the radar adapter, not the normal one.
+3. Optional: melt the M2 inserts into the radar spacer and fix the radar with M2 screws.
 4. Shorten the encoder legs, solder the cables, and mount the encoder and the mute switch.
 5. Optional: plug the radar cable into J401.
-6. Set the board into the case and close it.
+6. Set the board into the case, put the radar spacer on it and close the case with the foot.
 
 ## Fit check
 
-The case is fitted to the current board outline, including the notch at the top (antenna area) and the indent on the right edge. If you change the PCB, re-export the board STEP and refit the case in SolidCraft.
+The case is fitted to the current board outline, including the indent on the right edge. If you change the PCB, re-export the board STEP and refit the case in SolidCraft.
 
 ## To do
 
+- [ ] Foot for the case without the radar spacer
 - [ ] Design a keycap for the Cherry MX mute switch
 
 ## License
